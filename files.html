@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ملفاتي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#2b2f36;color:#eee;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#topbar{background:#1f2329;padding:8px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:10}
+#topbar button{background:#343a42;color:#eee;border:1px solid #4a515b;border-radius:8px;padding:7px 12px;font-size:15px;font-family:inherit;cursor:pointer;white-space:nowrap}
+#crumb{flex:1;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#list{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.card{background:#343a42;border:1px solid #4a515b;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:16px;width:100%;color:#eee;font-family:inherit;text-align:right}
+.card .ic{font-size:26px}
+.card .nm{flex:1;font-weight:600}
+.card .sub{font-size:12px;color:#aab;font-weight:400}
+.card .chev{color:#889;font-size:20px}
+.row{background:#343a42;border:1px solid #4a515b;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.row .ic{font-size:22px}
+.row .nm{flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sz{font-size:11px;color:#9ab;font-weight:400}
+.row button{background:#3d444e;color:#eee;border:1px solid #4a515b;border-radius:7px;padding:6px 9px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.row button.danger{color:#ff8a80}
+.row.sel{outline:2px solid #0d6efd}
+#fab{position:fixed;bottom:18px;left:18px;width:56px;height:56px;border-radius:50%;background:#0d6efd;color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5);z-index:20}
+#note{padding:8px 14px;font-size:11.5px;color:#9ab;background:#23272e;text-align:center;border-top:1px solid #3a4048}
+#usage{font-size:11.5px;color:#8fa;padding:4px 0;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}
+.sheet{background:#2b2f36;border:1px solid #4a515b;border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
+.sheet h3{font-size:16px;margin-bottom:12px}
+.sheet input[type=text]{width:100%;background:#1f2329;color:#eee;border:1px solid #4a515b;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;margin-bottom:10px}
+.egrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+.egrid button{font-size:22px;background:#343a42;border:1px solid #4a515b;border-radius:8px;padding:6px;cursor:pointer}
+.egrid button.on{outline:2px solid #0d6efd}
+.brow{display:flex;gap:8px;justify-content:flex-end}
+.brow button{background:#343a42;color:#eee;border:1px solid #4a515b;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.brow button.primary{background:#0d6efd;border-color:#0d6efd;color:#fff}
+#viewer{position:fixed;inset:0;background:#16181d;display:none;flex-direction:column;z-index:60}
+#viewer.open{display:flex}
+#vbar{background:#1f2329;padding:8px 10px;display:flex;gap:8px;align-items:center}
+#vbar button{background:#343a42;color:#eee;border:1px solid #4a515b;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+#vtitle{flex:1;font-size:13px;color:#cde;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#vbody{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px}
+#vbody img{max-width:100%;max-height:100%}
+#vbody iframe{width:100%;height:100%;border:none;background:#fff}
+#vbody pre{color:#eee;font-size:14px;white-space:pre-wrap;text-align:right;width:100%;padding:8px;direction:auto}
+.empty{text-align:center;color:#889;font-size:14px;padding:40px 16px;line-height:1.8}
+.toolbar{display:flex;gap:8px;padding:0 12px 10px;flex-wrap:wrap}
+.toolbar button{background:#343a42;color:#eee;border:1px solid #4a515b;border-radius:8px;padding:7px 12px;font-size:13.5px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="topbar">
+<button id="backBtn" type="button">&#8594;</button>
+<div id="crumb">ملفاتي</div>
+<button id="zipAllBtn" type="button">ZIP الكل</button>
+<button id="backupBtn" type="button">نسخة</button>
+</div>
+<div id="usage"></div>
+<div id="list"></div>
+<div id="note">الملفات محفوظة على هذا الجهاز فقط. اعمل نسخة احتياطية كل فترة من زر «نسخة».</div>
+<button id="fab" type="button">+</button>
+<input type="file" id="fileIn" multiple style="display:none">
+<input type="file" id="impIn" accept=".json,application/json" style="display:none">
+<div class="modal" id="mNode"><div class="sheet">
+<h3 id="mTitle"></h3>
+<input type="text" id="mName" placeholder="الاسم">
+<div class="egrid" id="mIcons"></div>
+<div class="brow"><button id="mCancel">إلغاء</button><button id="mOk" class="primary">حفظ</button></div>
+</div></div>
+<div class="modal" id="mBackup"><div class="sheet">
+<h3>النسخة الاحتياطية</h3>
+<p style="font-size:13.5px;color:#bcd;line-height:1.9;margin-bottom:14px">«تصدير» يحفظ كل الملفات والتنظيم في ملف واحد على جهازك (تقدر تنسخه لكمبيوتر أو فلاشة).<br>«استيراد» يسترجع نسخة سابقة ويستبدل المحتوى الحالي.</p>
+<div id="bLast" style="font-size:13.5px;color:#9fe3b5;margin-bottom:8px"></div><div id="bNote" style="font-size:12.5px;color:#f1d28a;line-height:1.8;margin-bottom:14px"></div>
+<div class="brow"><button id="bClose">إغلاق</button><button id="bImp">استيراد</button><button id="bExp" class="primary">تصدير</button></div>
+</div></div>
+<div id="viewer"><div id="vbar"><button id="vClose">&#8594; رجوع</button><div id="vtitle"></div><button id="vOpen">فتح خارجي</button></div><div id="vbody"></div></div>
+<script>
+"use strict";
+const EMOJIS=Array.from("📁📚📖📝🧪⚗️🔬🧬📐📊📈🎮🎯🖼️📕📗📘📙📄📋💡🌍⭐");
+let db=null,path=[],selMode=false,sel=new Set(),curNodes=[];
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("malafati",1);
+r.onupgradeneeded=e=>{const d=e.target.result;d.createObjectStore("nodes",{keyPath:"id"});d.createObjectStore("files",{keyPath:"id"});};
+r.onsuccess=e=>{db=e.target.result;res()};r.onerror=e=>rej(e.target.error);});}
+function tx(st,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(st,mode),s=t.objectStore(st),q=fn(s);t.oncomplete=()=>res(q&&q.result);t.onerror=e=>rej(e.target.error);});}
+const allNodes=()=>tx("nodes","readonly",s=>s.getAll());
+const allFiles=()=>tx("files","readonly",s=>s.getAll());
+const put=(st,v)=>tx(st,"readwrite",s=>s.put(v));
+const delK=(st,k)=>tx(st,"readwrite",s=>s.delete(k));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>n>1073741824?(n/1073741824).toFixed(1)+" GB":n>1048576?(n/1048576).toFixed(1)+" MB":n>1024?(n/1024).toFixed(0)+" KB":n+" B";
+function fic(name,mime){const e=(name.split(".").pop()||"").toLowerCase();
+if(mime==="application/pdf"||e==="pdf")return"📕";
+if(mime&&mime.indexOf("image/")===0)return"🖼️";
+if(e==="doc"||e==="docx")return"📘";
+if(e==="ppt"||e==="pptx")return"📊";
+if(e==="xls"||e==="xlsx")return"📗";
+if(e==="html"||e==="htm")return"🎮";
+if(e==="zip")return"🗜️";
+return"📎";}
+const SEMS=[["s1","الفصل الأول","🍂"],["s2","الفصل الثاني","🌸"]];
+function level(){return path.length===0?"grades":path.length===1?"sems":path.length===2?"units":path.length===3?"lessons":"files";}
+async function usage(){const el=document.getElementById("usage");
+if(navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate();
+el.textContent="المساحة المستخدمة على جهازك: "+fmt(e.usage||0)+(e.quota?" من "+fmt(e.quota):"");}catch(_){el.textContent="";}}}
+async function render(){usage();
+const L=level(),list=document.getElementById("list"),fab=document.getElementById("fab");
+const zab=document.getElementById("zipAllBtn");zab.style.display=L==="grades"?"":"none";
+selMode=false;sel.clear();
+let crumb="ملفاتي";curNodes=await allNodes();
+const byId={};curNodes.forEach(n=>byId[n.id]=n);
+if(path.length>=1)crumb=byId[path[0]].name;
+if(path.length>=2){const s=SEMS.find(x=>x[0]===path[1]);crumb+=" / "+s[1];}
+if(path.length>=3)crumb+=" / "+byId[path[2]].name;
+if(path.length>=4)crumb+=" / "+byId[path[3]].name;
+document.getElementById("crumb").textContent=crumb;
+fab.style.display=(L==="grades"||L==="units"||L==="lessons"||L==="files")?"block":"none";
+let html="";
+if(L==="sems"){fab.style.display="none";
+list.innerHTML=SEMS.map(s=>'<button class="card" data-sem="'+s[0]+'"><span class="ic">'+s[2]+'</span><span class="nm">'+s[1]+'<div class="sub">وحدات ودروس</div></span><span class="chev">‹</span></button>').join("");
+list.querySelectorAll("[data-sem]").forEach(b=>b.onclick=()=>{path.push(b.dataset.sem);render();});
+return;}
+if(L==="grades"||L==="units"||L==="lessons"){
+const parent=L==="grades"?null:(L==="units"?path[0]+"#"+path[1]:path[2]);
+const type=L==="grades"?"grade":(L==="units"?"unit":"lesson");
+const kids=curNodes.filter(n=>n.type===type&&n.parentId===parent).sort((a,b)=>a.ord-b.ord);
+if(!kids.length){list.innerHTML='<div class="empty">لا يوجد شيء هنا بعد.<br>اضغط زر + للإضافة.</div>';return;}
+list.innerHTML=kids.map(n=>'<div class="card" data-id="'+n.id+'"><span class="ic">'+n.icon+'</span><span class="nm">'+esc(n.name)+'</span><button class="ed" data-ed="'+n.id+'" style="background:#3d444e;color:#eee;border:1px solid #4a515b;border-radius:7px;padding:6px 9px;font-size:14px">✎</button><button class="del" data-del="'+n.id+'" style="background:#3d444e;color:#ff8a80;border:1px solid #4a515b;border-radius:7px;padding:6px 9px;font-size:14px">🗑</button></div>').join("");
+list.querySelectorAll(".card").forEach(c=>c.onclick=e=>{if(e.target.dataset.ed||e.target.dataset.del)return;path.push(c.dataset.id);render();});
+list.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>nodeModal(type,byId[b.dataset.ed]));
+list.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const n=byId[b.dataset.del];
+if(confirm("حذف «"+n.name+"» وكل ما بداخله؟")){await delNodeDeep(n);render();}});
+return;}
+if(L==="files"){
+const files=(await allFiles()).filter(f=>f.lessonId===path[3]).sort((a,b)=>a.added-b.added);
+let bar='<div class="toolbar"><button id="selBtn">تحديد</button><button id="zipLesson">ZIP الدرس</button></div>';
+if(!files.length){list.innerHTML=bar+'<div class="empty">لا توجد ملفات في هذا الدرس.<br>اضغط زر + لإضافة ملفات.</div>';wireBar(files);return;}
+list.innerHTML=bar+files.map(f=>'<div class="row" data-f="'+f.id+'"><span class="ic">'+fic(f.name,f.mime)+'</span><span class="nm">'+esc(f.name)+'<div class="sz">'+fmt(f.size)+'</div></span><button data-open="'+f.id+'">فتح</button><button data-dl="'+f.id+'">تنزيل</button><button class="danger" data-rm="'+f.id+'">🗑</button></div>').join("");
+wireBar(files);
+const byF={};files.forEach(f=>byF[f.id]=f);
+list.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openFile(byF[b.dataset.open]));
+list.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>download(byF[b.dataset.dl]));
+list.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const f=byF[b.dataset.rm];
+if(confirm("حذف الملف «"+f.name+"»؟")){await delK("files",f.id);render();}});
+list.querySelectorAll("[data-f]").forEach(r=>r.onclick=e=>{if(!selMode)return;
+if(e.target.tagName==="BUTTON")return;const id=r.dataset.f;
+if(sel.has(id)){sel.delete(id);r.classList.remove("sel");}else{sel.add(id);r.classList.add("sel");}
+document.getElementById("selBtn").textContent="تحديد ("+sel.size+")";});
+}}
+function wireBar(files){
+document.getElementById("selBtn").onclick=function(){selMode=!selMode;sel.clear();
+this.textContent=selMode?"إلغاء التحديد":"تحديد";
+document.getElementById("zipLesson").textContent=selMode?"ZIP المحدد":"ZIP الدرس";
+if(!selMode)document.querySelectorAll(".row.sel").forEach(r=>r.classList.remove("sel"));};
+document.getElementById("zipLesson").onclick=async()=>{
+let fs=files;if(selMode){fs=files.filter(f=>sel.has(f.id));
+if(!fs.length){alert("حدد ملفات أولا");return;}}
+const unit=curNodes.find(n=>n.id===path[2]),les=curNodes.find(n=>n.id===path[3]);
+const entries=[];for(const f of fs){entries.push({name:(les?les.name:"")+"/"+f.name,data:new Uint8Array(await f.blob.arrayBuffer())});}
+saveBlob(zip(entries),(les?les.name:"ملفات")+".zip");};}
+async function delNodeDeep(n){
+const kids=curNodes.filter(k=>k.parentId===n.id||k.parentId===n.id+"#s1"||k.parentId===n.id+"#s2");
+for(const k of kids)await delNodeDeep(k);
+const fs=(await allFiles()).filter(f=>f.lessonId===n.id);
+for(const f of fs)await delK("files",f.id);
+await delK("nodes",n.id);}
+let mType=null,mEdit=null,mIcon="📁";
+function nodeModal(type,edit){mType=type;mEdit=edit||null;
+const label=type==="grade"?"الصف":type==="unit"?"الوحدة":"الدرس";
+document.getElementById("mTitle").textContent=(edit?"تعديل ":"إضافة ")+label;
+document.getElementById("mName").value=edit?edit.name:"";
+mIcon=edit?edit.icon:EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+const g=document.getElementById("mIcons");
+g.innerHTML=EMOJIS.map(e=>'<button type="button" data-e="'+e+'"'+(e===mIcon?' class="on"':"")+">"+e+"</button>").join("");
+g.querySelectorAll("button").forEach(b=>b.onclick=()=>{mIcon=b.dataset.e;
+g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));});
+document.getElementById("mNode").classList.add("open");
+setTimeout(()=>document.getElementById("mName").focus(),100);}
+document.getElementById("mCancel").onclick=()=>document.getElementById("mNode").classList.remove("open");
+document.getElementById("mOk").onclick=async()=>{
+const name=document.getElementById("mName").value.trim();
+if(!name){alert("اكتب الاسم");return;}
+if(mEdit){mEdit.name=name;mEdit.icon=mIcon;await put("nodes",mEdit);}
+else{const parent=mType==="grade"?null:(mType==="unit"?path[0]+"#"+path[1]:path[2]);
+await put("nodes",{id:uid(mType[0]),type:mType,parentId:parent,name:name,icon:mIcon,ord:Date.now()});}
+document.getElementById("mNode").classList.remove("open");render();};
+let vUrl=null;
+function saveBlob(blob,name){const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+function download(f){saveBlob(f.blob,f.name);}
+async function openFile(f){const m=f.mime||"";
+if(m.indexOf("image/")===0){vUrl=URL.createObjectURL(f.blob);
+document.getElementById("vbody").innerHTML='<img src="'+vUrl+'">';
+document.getElementById("vtitle").textContent=f.name;vUrl._f=f;
+document.getElementById("viewer").classList.add("open");return;}
+if(m==="text/plain"||/\.(txt)$/i.test(f.name)){const t=await f.blob.text();
+document.getElementById("vbody").innerHTML="<pre>"+esc(t)+"</pre>";
+document.getElementById("vtitle").textContent=f.name;vUrl=URL.createObjectURL(f.blob);vUrl._f=f;
+document.getElementById("viewer").classList.add("open");return;}
+if(m==="application/pdf"||m==="text/html"||/\.(pdf|html?)$/i.test(f.name)){
+const u=URL.createObjectURL(f.blob);window.open(u,"_blank");
+setTimeout(()=>URL.revokeObjectURL(u),60000);return;}
+download(f);}
+document.getElementById("vClose").onclick=()=>{document.getElementById("viewer").classList.remove("open");
+document.getElementById("vbody").innerHTML="";if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null;}};
+document.getElementById("vOpen").onclick=()=>{if(vUrl)window.open(vUrl,"_blank");};
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;
+for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c;}return t;})();
+function crc32(d){let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function zip(entries){const enc=new TextEncoder(),parts=[],cent=[];let off=0;
+for(const e of entries){const nb=enc.encode(e.name),crc=crc32(e.data),sz=e.data.length;
+const lh=new DataView(new ArrayBuffer(30));
+lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);
+lh.setUint16(26,nb.length,true);
+parts.push(lh.buffer,nb,e.data);
+const ch=new DataView(new ArrayBuffer(46));
+ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);
+ch.setUint16(8,0x0800,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);
+ch.setUint32(24,sz,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+cent.push(ch.buffer,nb);off+=30+nb.length+sz;}
+const cdSize=cent.reduce((a,b)=>a+b.byteLength,0);
+const eo=new DataView(new ArrayBuffer(22));
+eo.setUint32(0,0x06054b50,true);eo.setUint16(8,entries.length,true);
+eo.setUint16(10,entries.length,true);eo.setUint32(12,cdSize,true);eo.setUint32(16,off,true);
+return new Blob(parts.concat(cent,[eo.buffer]),{type:"application/zip"});}
+function b64(blob){return new Promise(res=>{const r=new FileReader();
+r.onload=()=>res(r.result.split(",")[1]);r.readAsDataURL(blob);});}
+const BK_NAME="malafati-backup.json",HAS_PICK=typeof window.showSaveFilePicker==="function";
+function bkInfo(){const t=localStorage.getItem("malafati_last_backup");
+document.getElementById("bLast").textContent=t?("آخر نسخة: "+new Date(+t).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})):"لم تُعمل نسخة بعد على هذا الجهاز";
+document.getElementById("bNote").textContent=HAS_PICK?"الزر يحدّث نفس ملف النسخة (اسمه "+BK_NAME+"). في أول مرة اختر مكانه، وبعدها يُستبدل في نفس المكان.":"الزر ينزّل ملفاً باسم ثابت "+BK_NAME+". في أندرويد إذا كان الملف القديم موجوداً في التنزيلات سيسمّي كروم الجديد «(1)» ولا يستبدله، فاحذف القديم من التنزيلات بعد كل نسخة وانقل الجديد للكمبيوتر أو الفلاشة.";}
+function hdb(){return new Promise((res,rej)=>{const r=indexedDB.open("malafati-meta",1);r.onupgradeneeded=e=>e.target.result.createObjectStore("kv");r.onsuccess=e=>res(e.target.result);r.onerror=e=>rej(e.target.error);});}
+async function hget(){const d=await hdb();return new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get("h");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});}
+async function hset(h){const d=await hdb();return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(h,"h");t.oncomplete=()=>res();t.onerror=()=>res();});}
+async function writeBackup(blob){
+if(HAS_PICK){try{let h=await hget();
+if(h){if((await h.queryPermission({mode:"readwrite"}))!=="granted"&&(await h.requestPermission({mode:"readwrite"}))!=="granted")h=null;}
+if(!h){h=await window.showSaveFilePicker({suggestedName:BK_NAME,types:[{description:"JSON",accept:{"application/json":[".json"]}}]});await hset(h);}
+const w=await h.createWritable();await w.write(blob);await w.close();return true;}
+catch(err){if(err&&err.name==="AbortError")return false;}}
+saveBlob(blob,BK_NAME);return true;}
+document.getElementById("backupBtn").onclick=()=>{bkInfo();document.getElementById("mBackup").classList.add("open");};
+document.getElementById("bClose").onclick=()=>document.getElementById("mBackup").classList.remove("open");
+document.getElementById("bExp").onclick=async()=>{
+const nodes=await allNodes(),files=await allFiles(),out=[];
+for(const f of files)out.push({id:f.id,lessonId:f.lessonId,name:f.name,mime:f.mime,size:f.size,added:f.added,data:await b64(f.blob)});
+const blob=new Blob([JSON.stringify({v:1,nodes:nodes,files:out})],{type:"application/json"});
+if(await writeBackup(blob)){localStorage.setItem("malafati_last_backup",String(Date.now()));bkInfo();}};
+document.getElementById("bImp").onclick=()=>document.getElementById("impIn").click();
+document.getElementById("impIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";
+if(!f)return;
+if(!confirm("الاستيراد يستبدل كل المحتوى الحالي بالنسخة. متابعة؟"))return;
+try{const j=JSON.parse(await f.text());
+await tx("nodes","readwrite",s=>s.clear());await tx("files","readwrite",s=>s.clear());
+for(const n of j.nodes||[])await put("nodes",n);
+for(const r of j.files||[]){const bin=atob(r.data),u=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+await put("files",{id:r.id,lessonId:r.lessonId,name:r.name,mime:r.mime,size:r.size,added:r.added,blob:new Blob([u],{type:r.mime||""})});}
+path=[];document.getElementById("mBackup").classList.remove("open");
+alert("تم الاستيراد");render();}catch(err){alert("ملف النسخة غير صالح");}};
+document.getElementById("zipAllBtn").onclick=async()=>{
+const nodes=await allNodes(),files=await allFiles(),byId={};nodes.forEach(n=>byId[n.id]=n);
+if(!files.length){alert("لا توجد ملفات بعد");return;}
+const entries=[];
+for(const f of files){const les=byId[f.lessonId];if(!les)continue;
+const unit=byId[les.parentId];let gname="",sname="";
+if(unit){const g=nodes.find(n=>unit.parentId&&unit.parentId.indexOf(n.id+"#")===0);
+if(g){gname=g.name;const s=SEMS.find(x=>unit.parentId===g.id+"#"+x[0]);if(s)sname=s[1];}}
+const p=[gname,sname,unit?unit.name:"",les.name,f.name].filter(Boolean).join("/");
+entries.push({name:p,data:new Uint8Array(await f.blob.arrayBuffer())});}
+saveBlob(zip(entries),"malafati-"+new Date().toISOString().slice(0,10)+".zip");};
+document.getElementById("backBtn").onclick=()=>{if(path.length){path.pop();render();}};
+document.getElementById("fab").onclick=()=>{const L=level();
+if(L==="grades")nodeModal("grade");
+else if(L==="units")nodeModal("unit");
+else if(L==="lessons")nodeModal("lesson");
+else if(L==="files")document.getElementById("fileIn").click();};
+document.getElementById("fileIn").onchange=async e=>{
+const fs=Array.from(e.target.files);e.target.value="";
+for(const f of fs){await put("files",{id:uid("f"),lessonId:path[3],name:f.name,mime:f.type,size:f.size,added:Date.now(),blob:f});}
+render();};
+(async()=>{await idb();
+const nodes=await allNodes();
+if(!nodes.some(n=>n.type==="grade")){
+await put("nodes",{id:"g10",type:"grade",parentId:null,name:"الصف العاشر",icon:"🎓",ord:1});
+await put("nodes",{id:"g11",type:"grade",parentId:null,name:"الصف الحادي عشر",icon:"🎓",ord:2});}
+render();})();
+</script>
+</body>
+</html>
