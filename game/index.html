@@ -1901,13 +1901,16 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
   sec.querySelector('#thBack').addEventListener('click', function(){ show(themeBack); });
   thBtn.addEventListener('click', function(){ themeBack='scMenu'; show('scThemes'); });
   (function(){
-    var snd=document.getElementById('sndBtn');
-    if(!snd||!snd.parentNode) return;
-    var landTh=snd.cloneNode(true);
-    landTh.id='landTheme'; landTh.textContent='🎨'; landTh.setAttribute('aria-label','الثيمات');
-    landTh.style.left='auto'; landTh.style.right='14px';
+    var landTh=document.createElement('button');
+    landTh.type='button'; landTh.id='landTheme'; landTh.className='thbtn'; landTh.textContent='الثيمات';
+    landTh.style.setProperty('position','fixed','important');
+    landTh.style.setProperty('right','14px','important');
+    landTh.style.setProperty('left','auto','important');
+    landTh.style.setProperty('bottom','calc(env(safe-area-inset-bottom,0px) + 10px)','important');
+    landTh.style.setProperty('top','auto','important');
+    landTh.style.setProperty('z-index','6','important');
     landTh.addEventListener('click', function(){ themeBack='scLand'; show('scThemes'); });
-    snd.parentNode.insertBefore(landTh, snd.nextSibling);
+    document.body.appendChild(landTh);
   })();
 
 
