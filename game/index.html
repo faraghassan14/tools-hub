@@ -2036,7 +2036,7 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
         var lg=document.getElementById('qlegend'); if(lg) lg.parentNode.removeChild(lg);
         if(!note){ note=document.createElement('div'); note.id='examEmpty'; note.className='emptyNote'; box.parentNode.insertBefore(note, box); }
         note.textContent='لا توجد أسئلة لهذا الدرس في تجميع الامتحانات النهائية.';
-        note.style.display='';
+        note.style.cssText='display:block;margin:18px auto 0;padding:14px 16px;max-width:320px;background:#fff;color:#8A1B0C;border:2px solid #E23A1F;border-radius:14px;font-weight:700;line-height:1.7;text-align:center;position:relative;z-index:5';
         if(io) io.style.display='none';
         show('scExamList'); return;
       }
