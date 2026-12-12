@@ -1911,6 +1911,9 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
     landTh.style.setProperty('z-index','6','important');
     landTh.addEventListener('click', function(){ themeBack='scLand'; show('scThemes'); });
     document.body.appendChild(landTh);
+    var syncLand=function(){ var l=document.getElementById('scLand'); landTh.style.setProperty('display',(l&&l.classList.contains('on'))?'block':'none','important'); };
+    try{ new MutationObserver(syncLand).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']}); }catch(e){}
+    syncLand();
   })();
 
 
