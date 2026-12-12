@@ -196,11 +196,11 @@ function download(f){saveBlob(f.blob,f.name);}
 async function openFile(f){const m=f.mime||"";
 if(m.indexOf("image/")===0){vUrl=URL.createObjectURL(f.blob);
 document.getElementById("vbody").innerHTML='<img src="'+vUrl+'">';
-document.getElementById("vtitle").textContent=f.name;vUrl._f=f;
+document.getElementById("vtitle").textContent=f.name;
 document.getElementById("viewer").classList.add("open");return;}
 if(m==="text/plain"||/\.(txt)$/i.test(f.name)){const t=await f.blob.text();
 document.getElementById("vbody").innerHTML="<pre>"+esc(t)+"</pre>";
-document.getElementById("vtitle").textContent=f.name;vUrl=URL.createObjectURL(f.blob);vUrl._f=f;
+document.getElementById("vtitle").textContent=f.name;vUrl=URL.createObjectURL(f.blob);
 document.getElementById("viewer").classList.add("open");return;}
 if(m==="application/pdf"||m==="text/html"||/\.(pdf|html?)$/i.test(f.name)){
 const u=URL.createObjectURL(f.blob);window.open(u,"_blank");
