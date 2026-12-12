@@ -811,6 +811,84 @@ html[data-theme="flat"] .card{padding:14px}
 .lt{white-space:nowrap}
 .qitem .tx{-webkit-line-clamp:none;display:block;overflow:visible}
 .qlist{padding-bottom:64px}
+/* ===== شبكة أرقام الأسئلة + منع التمرير ===== */
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:14px;padding-bottom:4px}
+.qgrid .chip{position:relative;height:74px;border-radius:16px;border:2.5px solid #123E35;background:#fff;
+  box-shadow:3px 3px 0 #123E35;display:flex;align-items:center;justify-content:center;font:inherit;
+  font-size:22px;font-weight:800;color:#123E35;cursor:pointer}
+.qgrid .chip:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #123E35}
+.qgrid .chip.easy{background:#CFF3E2}
+.qgrid .chip.mid{background:#FFE9A8}
+.qgrid .chip.hard{background:#FFD3C7}
+.qgrid .chip .cn{pointer-events:none}
+/* ===== شاشة نتيجة المسابقة الجماعية ===== */
+#scGroupEnd .card{padding:12px !important}
+#scGroupEnd .winner{padding:2px 8px !important}
+#scGroupEnd .winner .cup{font-size:34px !important;line-height:1.1}
+#scGroupEnd .winner h2{font-size:19px !important;margin:2px 0 2px !important}
+#scGroupEnd .glist{gap:6px !important;margin:8px 0 !important}
+#scGroupEnd .glist > *{padding-top:7px !important;padding-bottom:7px !important}
+#scGroupEnd .btn{padding:11px !important;margin-top:9px !important;font-size:15.5px !important}
+/* ===== توسيط شبكة الأرقام عموديًا ===== */
+#scSoloList .qgrid,#scGroupList .qgrid{margin-top:auto !important}
+#scSoloList .qlegend,#scGroupList .qlegend{margin-bottom:auto !important}
+/* ===== هواتف أقصر: ضغط إضافي ===== */
+@media (max-height:800px){
+  #scMenu .lessonbox{margin-top:150px !important}
+  #scMenu .hero{width:60% !important}
+  #scMenu .mode{padding:10px 12px !important}
+  #scMenu .modes{gap:8px !important}
+  #scMenu .lessonbox .meta{font-size:11.5px !important;line-height:1.45 !important}
+}
+@media (max-height:700px){
+  #scMenu .lessonbox{margin-top:88px !important}
+  #scMenu .hero{width:48% !important}
+  #scMenu .who .sub{display:none !important}
+  #scMenu .lessonbox h2{font-size:17px !important}
+  #scMenu .mode .t b{font-size:15px !important}
+  #scMenu .mode .t span{font-size:11px !important}
+  #scGroupEnd .winner .cup{font-size:26px !important}
+  #scGroupEnd .glist > *{padding-top:5px !important;padding-bottom:5px !important}
+}
+.qlegend{display:flex;gap:14px;justify-content:center;margin:2px 0 0;font-size:12px;font-weight:700;color:#3F6A5C}
+.qlegend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-left:5px;border:1px solid #123E35;vertical-align:-1px}
+html[data-theme="glow"] .qgrid .chip{background:#0C1526;border-color:#22D3EE;box-shadow:0 0 16px rgba(34,211,238,.25);color:#DFF7FF}
+html[data-theme="glow"] .qgrid .chip.easy{background:#0F2438}
+html[data-theme="glow"] .qgrid .chip.mid{background:#1B1B3A}
+html[data-theme="glow"] .qgrid .chip.hard{background:#2A1030}
+html[data-theme="glow"] .qlegend{color:#A8C6DA}
+html[data-theme="glow"] .qlegend i{border-color:#22D3EE}
+html[data-theme="sharp"] .qgrid .chip{background:#fff;border-color:#0B0F14;border-radius:4px;box-shadow:4px 4px 0 #0B0F14;color:#0B0F14}
+html[data-theme="sharp"] .qgrid .chip.easy{background:#DDE7FF}
+html[data-theme="sharp"] .qgrid .chip.mid{background:#FFE9A8}
+html[data-theme="sharp"] .qgrid .chip.hard{background:#FFD3C7}
+html[data-theme="sharp"] .qlegend{color:#33414F}
+html[data-theme="flat"] .qgrid .chip{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;box-shadow:none;color:#1F2937}
+html[data-theme="flat"] .qgrid .chip.easy{background:#ECFDF5}
+html[data-theme="flat"] .qgrid .chip.mid{background:#FFFBEB}
+html[data-theme="flat"] .qgrid .chip.hard{background:#FEF2F2}
+html[data-theme="flat"] .qlegend{color:#4B5563}
+/* ===== الشاشة الرئيسية: كل شيء داخل الشاشة بلا تمرير ===== */
+#scMenu .hero{width:72% !important}
+#scMenu .lessonbox{margin-top:198px !important}
+#scMenu{padding-bottom:18px !important}
+#scMenu .modes{gap:9px !important;margin-top:12px !important}
+#scMenu .mode{padding:12px 14px !important}
+#scMenu .lessonbox .meta{line-height:1.5 !important}
+.qlegend{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:12px;font-weight:700;color:#123E35;opacity:.9}
+.qlegend span{display:flex;align-items:center;gap:5px}
+.qlegend i{width:13px;height:13px;border-radius:4px;border:1.5px solid #123E35;display:inline-block}
+html[data-theme="glow"] .qlegend{color:#DFF7FF}
+html[data-theme="sharp"] .qlegend{color:#0B0F14}
+html[data-theme="flat"] .qlegend{color:#1F2937}
+.emptyNote{display:none;margin:10px 2px 0;padding:12px 14px;border-radius:14px;background:#FFF3E2;
+  border:2px dashed #E8623F;color:#8A3A22;font-size:13.5px;font-weight:700;text-align:center;line-height:1.5}
+html[data-theme="glow"] .emptyNote{background:#1B0E18;border-color:#F472B6;color:#FFD9EC}
+html[data-theme="sharp"] .emptyNote{background:#fff;border-color:#E23A1F;color:#8A1B0C;border-radius:4px}
+html[data-theme="flat"] .emptyNote{background:#FEF2F2;border-color:#DC2626;color:#7F1D1D;border-radius:10px}
+/* منع التمرير: كل شاشة تُحتوى داخل الارتفاع المتاح */
+.screen{max-height:100vh;box-sizing:border-box}
+
 .tk-off #ticker{display:none}
 
 /* ===== اختيار الدرس ===== */
@@ -1582,12 +1660,17 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
     w.appendChild(s); w.appendChild(btn);
     return {wrap:w, btn:btn, val:btn.querySelector('.lval')};
   }
-  var dGrade=mkDrop('الصف'), dUnit=mkDrop('الوحدة'), dLesson=mkDrop('الدرس');
+  var dGrade=mkDrop('الصف'), dSem=mkDrop('الفصل'), dUnit=mkDrop('الوحدة'), dLesson=mkDrop('الدرس');
   var thBtn=document.createElement('button'); thBtn.type='button'; thBtn.className='thbtn'; thBtn.textContent='الثيمات'; thBtn.setAttribute('aria-label','الثيمات');
-  dGrade.wrap.style.flex='0 0 42%'; dUnit.wrap.style.flex='1 1 auto';
-  r1.appendChild(dGrade.wrap); r1.appendChild(dUnit.wrap);
-  r2.appendChild(dLesson.wrap); r2.appendChild(thBtn);
+  dGrade.wrap.style.flex='0 0 42%'; dSem.wrap.style.flex='1 1 auto'; dUnit.wrap.style.flex='0 0 46%'; dLesson.wrap.style.flex='1 1 auto';
+  r1.appendChild(dGrade.wrap); r1.appendChild(dSem.wrap);
+  r2.appendChild(dUnit.wrap); r2.appendChild(dLesson.wrap);
   pick.appendChild(r1); pick.appendChild(r2);
+  var thRow=document.createElement('div'); thRow.className='lprow';
+  thRow.appendChild(thBtn); pick.appendChild(thRow);
+  var emptyNote=document.createElement('div'); emptyNote.className='emptyNote';
+  emptyNote.textContent='لا توجد دروس في الفصل الدراسي الثاني بعد. اختر الفصل الدراسي الأول.';
+  emptyNote.style.display='none';
   if(modes) box.insertBefore(pick, modes); else box.appendChild(pick);
 
   var panel=document.createElement('div'); panel.className='lmenu'; document.body.appendChild(panel);
@@ -1655,8 +1738,117 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
     var items=ids.map(function(id){ var l=LESSONS.filter(function(x){return x.id===id;})[0]; return {label:l?l.title:id}; });
     openPanel(dLesson, items, 0, function(i){ pickLesson(i); });
   });
+  var SEMS=[{label:'الفصل الدراسي الأول', n:1},{label:'الفصل الدراسي الثاني', n:2}];
+  var curSem=0;
+  function setSem(i){
+    curSem=i; dSem.val.textContent = i===0 ? 'الأول' : 'الثاني';
+    var has = (i===0);
+    dLesson.btn.disabled = !has;
+    dUnit.btn.disabled = !has;
+    if(has){
+      emptyNote.style.display='none';
+      if(tagEl) tagEl.style.display='';
+      if(modes) modes.style.display='';
+      refreshLessonLabel(); pickLesson(0);
+    } else {
+      dLesson.val.textContent='—'; dUnit.val.textContent='—';
+      if(tagEl) tagEl.style.display='none';
+      if(h2El){ h2El.textContent='الفصل الدراسي الثاني'; }
+      if(metaEl){ metaEl.innerHTML='الوحدة الثانية: التحليل الكيميائي<br>الدروس قيد الإعداد ولم تُنشر بعد.'; }
+      if(modes) modes.style.display='none';
+      emptyNote.style.display='block';
+      if(!emptyNote.parentNode) box.insertBefore(emptyNote, box.querySelector('.modes'));
+    }
+  }
+  dSem.btn.addEventListener('click', function(){
+    openPanel(dSem, SEMS.map(function(x){return {label:x.label};}), curSem, function(i){ setSem(i); });
+  });
+  dSem.val.textContent='الأول';
   refreshLessonLabel(); pickLesson(0);
 
+
+  /* ===== قوائم الأسئلة كشبكة أرقام مضغوطة (بلا تمرير) ===== */
+  function chipGrid(box, arr, onPick){
+    box.innerHTML=''; box.className='qgrid';
+    var lg=document.getElementById('qlegend'); if(lg) lg.parentNode.removeChild(lg);
+    lg=document.createElement('div'); lg.className='qlegend'; lg.id='qlegend';
+    lg.innerHTML='<span><i style="background:#CFF3E2"></i>سهل</span><span><i style="background:#FFE9A8"></i>متوسط</span><span><i style="background:#FFD3C7"></i>صعب</span>';
+    box.parentNode.insertBefore(lg, box.nextSibling);
+    arr.forEach(function(q,idx){
+      var b=document.createElement('button'); b.type='button';
+      var cls=(q.d==='easy'?'easy':q.d==='mid'?'mid':'hard');
+      b.className='chip '+cls;
+      b.innerHTML='<span class="cn">'+ar(idx+1)+'</span>';
+      b.addEventListener('click', function(){ if(window.ac) ac(); onPick(idx); });
+      box.appendChild(b);
+    });
+  }
+  window.soloListScreen=function(){ chipGrid(document.getElementById('soloListBox'), SOLO, function(i){ soloStart(i); }); show('scSoloList'); };
+  window.groupListScreen=function(){ chipGrid(document.getElementById('gListBox'), GROUP, function(i){ groupStart(i); }); show('scGroupList'); };
+
+    /* ===== نتيجة المجموعات: الرقم مع كلمة نقطة ===== */
+  (function(){
+    var orig=window.groupList;
+    if(typeof orig!=='function') return;
+    window.groupList=function(el,scores,highlight){
+      orig.apply(null,arguments);
+      if(!el) return;
+      Array.prototype.forEach.call(el.querySelectorAll('.gp'),function(sp){
+        if(sp.getAttribute('data-lbl')) return;
+        sp.setAttribute('data-lbl','1');
+        sp.setAttribute('dir','rtl');
+        sp.style.direction='rtl'; sp.style.unicodeBidi='isolate';
+        sp.textContent = sp.textContent.replace(/\s+$/,'') + ' نقطة';
+      });
+    };
+  })();
+/* ===== إعطاء صعوبة لأسئلة المجموعات التي لا تحملها البيانات ===== */
+  function fillD(solo, group){
+    (group||[]).forEach(function(q,i){
+      if(q.d) return;
+      var k=0; for(var j=0;j<i;j++){ if(group[j].c===q.c) k++; }
+      var cand=(solo||[]).filter(function(x){ return x.c===q.c; });
+      var pick=cand.length ? cand[Math.min(k,cand.length-1)] : (solo||[])[Math.min(i,(solo||[]).length-1)];
+      q.d = (pick && pick.d) ? pick.d : 'mid';
+    });
+  }
+  window.fillD=fillD;
+  fillD(window.SOLO, window.GROUP);
+  var _apply=apply;
+  apply=function(k){
+    _apply(k);
+    fillD(window.SOLO, window.GROUP);
+  };
+  /* ===== إخفاء زخرفة المدارات خلف قوائم الأسئلة ===== */
+  (function(){
+    var f=window.show; if(typeof f!=='function') return;
+    window.show=function(id){
+      var r=f.apply(null,arguments);
+      var bg=document.getElementById('bg');
+      if(bg) bg.style.opacity=(id==='scSoloList'||id==='scGroupList')?'0.10':'';
+      return r;
+    };
+  })();
+  /* ===== لا تمرير: كل شاشة تُحتوى كاملة داخل شاشة الهاتف ===== */
+  function fitsScreen(scr){ return scr.getBoundingClientRect().height <= window.innerHeight + 1; }
+  window.fitScreen=function(){
+    var scr=document.querySelector('.screen.on'); if(!scr) return;
+    scr.style.zoom='';
+    var qt=scr.querySelector('.qtext');
+    if(qt){
+      var sizes=[17.5,16.5,15.5,14.5,14,13.5,13];
+      qt.style.fontSize='';
+      for(var i=0;i<sizes.length;i++){ qt.style.fontSize=sizes[i]+'px'; if(fitsScreen(scr)) break; }
+    }
+    var ks=[0.97,0.94,0.91,0.88,0.85,0.82,0.79,0.76];
+    for(var n=0;n<ks.length && !fitsScreen(scr);n++){ scr.style.zoom=String(ks[n]); }
+  };
+  ['show','soloRender','groupRender','soloListScreen','groupListScreen'].forEach(function(n){
+    var f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(){ var r=f.apply(null,arguments); setTimeout(window.fitScreen,50); return r; };
+  });
+  window.addEventListener('resize',function(){ setTimeout(window.fitScreen,80); });
+  setTimeout(window.fitScreen,600);
   /* ---- themes screen ---- */
   var sec=document.createElement('section'); sec.className='screen'; sec.id='scThemes';
   sec.innerHTML='<div class="qhead"><button class="back" id="thBack">رجوع</button><div class="qinfo">الثيمات</div><div class="score">🎨</div></div>'+
