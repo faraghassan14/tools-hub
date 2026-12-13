@@ -2099,5 +2099,364 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
   refreshLessonLabel(); pickLesson(0);
 })();
 </script>
+
+<script>
+/* ================= إضافات: النتائج ولوحة المتصدرين وتحدي مجموعتين ================= */
+(function(){
+var G=function(id){return document.getElementById(id);};
+var css=document.createElement('style');
+css.textContent=[
+'#scResults,#scBoard,#scChalSetup{overflow-y:auto}',
+'.ressec{font-size:12.5px;font-weight:800;color:#9fb3cd;margin:14px 0 8px}',
+'.reslog{display:grid;gap:7px}',
+'.resrow{display:flex;align-items:flex-start;gap:9px;background:rgba(15,32,58,.8);border:1px solid rgba(125,211,252,.18);border-radius:13px;padding:9px 11px}',
+'.resrow .rn{flex:0 0 26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}',
+'.resrow .rt{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.55;color:#e8f1fb}',
+'.resrow .rt small{display:block;font-size:11px;color:#93a8c4;margin-top:2px}',
+'.resrow .rb{flex:0 0 auto;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}',
+'.resrow .rb.ok{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.45)}',
+'.resrow .rb.no{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}',
+'.resrow .rb.na{background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}',
+'.resrow .who{font-size:10.5px;font-weight:700;margin-top:3px;opacity:.92}',
+'.nrow{display:flex;gap:8px;align-items:stretch}',
+'.ninput{flex:1 1 auto;min-width:0;font-family:inherit;font-size:15px;font-weight:700;padding:12px 14px;border-radius:14px;border:1px solid rgba(125,211,252,.35);background:rgba(9,22,42,.9);color:#eef3fb}',
+'.ninput::placeholder{color:#7d8fa8;font-weight:600}',
+'.nbtn{flex:0 0 auto;margin:0;width:auto;padding:12px 16px;font-size:14.5px}',
+'.resnote{font-size:12px;margin-top:7px;color:#93a8c4;min-height:16px}',
+'.resnote.ok{color:#86efac}',
+'.lrow{display:flex;align-items:center;gap:9px;background:rgba(15,32,58,.8);border:1px solid rgba(125,211,252,.18);border-radius:13px;padding:10px 12px}',
+'.lrow .lr{flex:0 0 32px;font-size:13px;font-weight:800;text-align:center;color:#7dd3fc}',
+'.lrow .ln{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;color:#e8f1fb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'.lrow .ln small{display:block;font-size:10.5px;font-weight:600;color:#93a8c4;margin-top:2px}',
+'.lrow .lp{flex:0 0 auto;font-size:14px;font-weight:800;color:#fbbf24}',
+'.empty{font-size:13px;color:#93a8c4;text-align:center;padding:18px 8px;line-height:1.7}',
+'html[data-theme="playful"] .ressec{color:#3F6A5C}',
+'html[data-theme="playful"] .resrow{background:#FFFDF6;border:2px solid #123E35;border-radius:14px}',
+'html[data-theme="playful"] .resrow .rn{background:#CFF3E2;border:2px solid #123E35;color:#123E35}',
+'html[data-theme="playful"] .resrow .rt{color:#123E35;font-weight:600}',
+'html[data-theme="playful"] .resrow .rt small{color:#4B6B60}',
+'html[data-theme="playful"] .resrow .rb{border:2px solid #123E35}',
+'html[data-theme="playful"] .resrow .rb.ok{background:#CFF3E2;color:#1E7A57}',
+'html[data-theme="playful"] .resrow .rb.no{background:#FFD9CF;color:#C2452A}',
+'html[data-theme="playful"] .resrow .rb.na{background:#EDE7DA;color:#4B6B60}',
+'html[data-theme="playful"] .ninput{background:#FFFDF6;border:2px solid #123E35;color:#123E35}',
+'html[data-theme="playful"] .ninput::placeholder{color:#7C8F86}',
+'html[data-theme="playful"] .resnote{color:#4B6B60}',
+'html[data-theme="playful"] .resnote.ok{color:#1E7A57}',
+'html[data-theme="playful"] .lrow{background:#FFFDF6;border:2px solid #123E35;border-radius:14px}',
+'html[data-theme="playful"] .lrow .lr{color:#E8623F}',
+'html[data-theme="playful"] .lrow .ln{color:#123E35}',
+'html[data-theme="playful"] .lrow .ln small{color:#4B6B60}',
+'html[data-theme="playful"] .lrow .lp{color:#E8623F}',
+'html[data-theme="playful"] .empty{color:#7C8F86}',
+'html[data-theme="sharp"] .resrow,html[data-theme="sharp"] .lrow{background:#F4F6F8;border:1px solid #0B0F14;border-radius:4px}',
+'html[data-theme="sharp"] .resrow .rt,html[data-theme="sharp"] .lrow .ln{color:#0B0F14}',
+'html[data-theme="sharp"] .resrow .rt small,html[data-theme="sharp"] .lrow .ln small,html[data-theme="sharp"] .ressec,html[data-theme="sharp"] .empty{color:#6B7A88}',
+'html[data-theme="sharp"] .ninput{background:#fff;border:1px solid #0B0F14;color:#0B0F14;border-radius:4px}',
+'html[data-theme="sharp"] .resrow .rb{border-radius:3px}',
+'html[data-theme="glow"] .resrow,html[data-theme="glow"] .lrow{background:#0C1526;border:1px solid rgba(34,211,238,.3)}',
+'html[data-theme="glow"] .resrow .rt,html[data-theme="glow"] .lrow .ln{color:#DFF7FF}',
+'html[data-theme="glow"] .ninput{background:#0C1526;border:1px solid rgba(34,211,238,.45);color:#DFF7FF}',
+'html[data-theme="flat"] .resrow,html[data-theme="flat"] .lrow{background:#fff;border:1px solid #E5E7EB}',
+'html[data-theme="flat"] .resrow .rt,html[data-theme="flat"] .lrow .ln{color:#111827}',
+'html[data-theme="flat"] .resrow .rt small,html[data-theme="flat"] .lrow .ln small,html[data-theme="flat"] .ressec,html[data-theme="flat"] .empty{color:#6B7280}',
+'html[data-theme="flat"] .ninput{background:#fff;border:1px solid #D1D5DB;color:#111827}'
+].join('');
+document.head.appendChild(css);
+
+/* ---------- الشاشات ---------- */
+function sec(id,html){var s=document.createElement('section');s.className='screen';s.id=id;s.innerHTML=html;document.body.appendChild(s);return s;}
+sec('scResults','<div class="qhead"><button class="back" id="resBack">رجوع</button><div class="qinfo" id="resInfo">النتيجة</div><div class="score" id="resScore">—</div></div>'
+ +'<div class="card"><div class="winner"><div class="cup" id="resCup">🏆</div><h2 id="resTitle">—</h2><p id="resMsg">—</p></div>'
+ +'<div class="glist" id="resRows"></div><div class="ressec">تفصيل الأسئلة</div><div class="reslog" id="resLog"></div>'
+ +'<div id="resNameBox" style="display:none"><div class="ressec">اسم الطالب لدخول لوحة المتصدرين</div>'
+ +'<div class="nrow"><input class="ninput" id="resName" maxlength="24" placeholder="اكتب اسمك هنا" autocomplete="off"><button class="btn nbtn" id="resSave">حفظ</button></div>'
+ +'<div class="resnote" id="resNote"></div></div>'
+ +'<button class="btn" id="resAgain">إعادة</button><button class="btn alt" id="resBoard">🏆 لوحة المتصدرين</button><button class="btn alt" id="resHome">القائمة الرئيسية</button></div>');
+sec('scBoard','<div class="qhead"><button class="back" id="boardBack">رجوع</button><div class="qinfo">لوحة المتصدرين</div><div class="score">🏆</div></div>'
+ +'<div class="card"><div class="winner" style="padding:4px 8px"><div class="cup">🏆</div><h2>أفضل الطلاب</h2><p>أعلى نسبة إجابات صحيحة في التحدي الفردي</p></div>'
+ +'<div class="glist" id="boardList"></div><button class="btn alt" id="boardClear">🗑️ مسح اللوحة</button><button class="btn" id="boardHome">القائمة الرئيسية</button></div>');
+sec('scChalSetup','<div class="qhead"><button class="back" id="chalSetupBack">رجوع</button><div class="qinfo">تحدي مجموعتين</div><div class="score">⚔️</div></div>'
+ +'<div class="card"><div class="winner" style="padding:4px 8px"><div class="cup">⚔️</div><h2>تحدي مجموعتين</h2><p id="chalSetupSub">—</p></div>'
+ +'<div class="ressec">اسم المجموعة الأولى</div><input class="ninput cname" id="chalNameA" maxlength="20" autocomplete="off">'
+ +'<div class="ressec">اسم المجموعة الثانية</div><input class="ninput cname" id="chalNameB" maxlength="20" autocomplete="off">'
+ +'<button class="btn" id="chalGo">ابدأ التحدي</button><button class="btn alt" id="chalSetupHome">القائمة الرئيسية</button></div>');
+sec('scChal','<div class="qhead"><button class="back" id="chBack">رجوع</button><div class="qinfo" id="chInfo">—</div><div class="score" id="chScore">—</div></div>'
+ +'<div class="turnbar" id="chTurnbar"></div>'
+ +'<div class="timerwrap"><div class="ring" id="chRing"><svg width="78" height="78" viewBox="0 0 78 78">'
+ +'<circle cx="39" cy="39" r="33" fill="none" stroke="rgba(148,163,184,.22)" stroke-width="7"></circle>'
+ +'<circle id="chArc" cx="39" cy="39" r="33" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="0"></circle></svg>'
+ +'<div class="num" id="chNum">٣٠</div></div><div class="tlabel" id="chTurnLabel">دور المجموعة</div></div>'
+ +'<div class="card"><div class="qtext" id="chQ">—</div><div class="opts" id="chOpts"></div>'
+ +'<div class="fb" id="chFb"><span class="big" id="chFbBig"></span><span class="exp" id="chFbExp"></span></div>'
+ +'<button class="btn" id="chNext" style="display:none">التالي</button></div>');
+var st2=document.createElement('style');
+st2.textContent='#scChalSetup .ninput{width:100%;margin-bottom:2px}';
+document.head.appendChild(st2);
+/* ---------- مدخلا القائمة: حبتان بجانب الثيمات ---------- */
+var thRow=document.querySelector('#scMenu .thbtn')?document.querySelector('#scMenu .thbtn').parentNode:null;
+function pill(id,txt){var b=document.createElement('button');b.type='button';b.className='thbtn';b.id=id;b.textContent=txt;if(thRow)thRow.appendChild(b);return b;}
+pill('btnChal','🆚 تحدي مجموعتين');
+pill('btnBoard','🏆 المتصدرون');
+
+/* ---------- أدوات ---------- */
+var LKEY='chemBoardV1', lastGame=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var LOG=[];
+function logTouch(i,by,q){
+  for(var k=0;k<LOG.length;k++){ if(LOG[k].i===i){ if(by!=null)LOG[k].by=by; return LOG[k]; } }
+  var e={i:i,ok:null,pick:-1,by:(by==null?null:by),qt:(q&&q.q!=null?String(q.q):''),at:(q&&q.o?String(q.o[q.a]):''),ex:(q&&q.e?String(q.e):'')};
+  LOG.push(e); return e;
+}
+function countBy(by){ var n=0,ok=0; for(var k=0;k<LOG.length;k++){ if(by==null||LOG[k].by===by){ n++; if(LOG[k].ok===true) ok++; } } return {n:n,ok:ok}; }
+function growRow(r){
+  var d=document.createElement('div'); d.className='grow';
+  d.innerHTML='<span class="dot" style="background:'+(r.color||'#38bdf8')+'"></span><span class="gn">'+(r.crown?'<span class="wtag">★ الأولى</span>':'')+esc(r.name)+(r.sub?'<small class="gsub">'+esc(r.sub)+'</small>':'')+'</span><span class="gp">'+ar(r.score)+'</span>';
+  if(r.crown) d.style.borderColor='#d4a017';
+  return d;
+}
+function logRow(e,who){
+  var d=document.createElement('div'); d.className='resrow';
+  var bd = e.ok===true?'<span class="rb ok">✓</span>':(e.ok===false?'<span class="rb no">✗</span>':'<span class="rb na">⏱</span>');
+  var sub='';
+  if(e.ok===false) sub='<small>الصحيحة: '+fmtNuc(e.at)+'</small>';
+  else if(e.ok===null) sub='<small>انتهى الوقت — الصحيحة: '+fmtNuc(e.at)+'</small>';
+  var by='';
+  if(who && e.by!=null && who[e.by]) by='<div class="who" style="color:'+(who[e.by].color||'#93a8c4')+'">'+esc(who[e.by].t)+'</div>';
+  d.innerHTML='<span class="rn">'+ar(e.i+1)+'</span><div class="rt">'+fmtNuc(e.qt)+by+sub+'</div>'+bd;
+  return d;
+}
+/* ---------- شاشة النتائج ---------- */
+function showResults(o){
+  lastGame=o;
+  G('resInfo').textContent=o.info||'النتيجة';
+  G('resScore').textContent=o.score||'—';
+  G('resCup').textContent=o.cup||'🏆';
+  G('resTitle').textContent=o.title||'';
+  G('resMsg').textContent=o.msg||'';
+  var rb=G('resRows'); rb.innerHTML='';
+  (o.rows||[]).forEach(function(r){ rb.appendChild(growRow(r)); });
+  var lb=G('resLog'); lb.innerHTML='';
+  var list=(o.log||LOG).slice().sort(function(a,b){ return a.i-b.i; });
+  if(!list.length){ lb.innerHTML='<div class="empty">لا أسئلة في هذه الجولة</div>'; }
+  else list.forEach(function(e){ lb.appendChild(logRow(e,o.who)); });
+  G('resNameBox').style.display=o.name?'block':'none';
+  G('resNote').textContent=''; G('resNote').className='resnote';
+  G('resName').value='';
+  G('resAgain').textContent=o.againLabel||'إعادة';
+  show('scResults'); window.scrollTo(0,0);
+}
+/* ---------- لوحة المتصدرين ---------- */
+function loadBoard(){ try{ var a=JSON.parse(localStorage.getItem(LKEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function saveBoard(a){ try{ localStorage.setItem(LKEY,JSON.stringify(a)); }catch(e){} }
+function boardCmp(x,y){ return (y.p-x.p)||(y.s-x.s)||String(x.d).localeCompare(String(y.d)); }
+function boardAdd(name,score,max,pct,lesson){
+  var a=loadBoard(), n=String(name||'').replace(/\s+/g,' ').trim(), i=-1;
+  for(var k=0;k<a.length;k++){ if(String(a[k].n||'').trim().toLowerCase()===n.toLowerCase()){ i=k; break; } }
+  var e={n:n,s:score,m:max,p:pct,d:new Date().toISOString().slice(0,10),l:lesson||''};
+  if(i>=0){ var o=a[i]; if(e.p>o.p||(e.p===o.p&&e.s>=o.s)){ a[i]=e; a.sort(boardCmp); saveBoard(a); return 'upd'; } return 'keep'; }
+  a.push(e); a.sort(boardCmp); if(a.length>100) a=a.slice(0,100); saveBoard(a); return 'new';
+}
+function renderBoard(){
+  var box=G('boardList'), a=loadBoard(); box.innerHTML='';
+  if(!a.length){ box.innerHTML='<div class="empty">لا نتائج بعد.<br>العب «تحدي فردي» ثم اكتب اسمك في شاشة النتيجة.</div>'; return; }
+  a.slice(0,20).forEach(function(e,i){
+    var row=document.createElement('div'); row.className='lrow';
+    var medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':ar(i+1);
+    row.innerHTML='<span class="lr">'+medal+'</span><span class="ln">'+esc(e.n)+'<small>'+ar(e.s)+' من '+ar(e.m)+' · '+ar(e.d)+'</small></span><span class="lp">'+ar(e.p)+'٪</span>';
+    box.appendChild(row);
+  });
+}
+function showBoard(){ renderBoard(); show('scBoard'); window.scrollTo(0,0); }
+/* ---------- ربط نهاية التحدي الفردي ---------- */
+var _soloRender=window.soloRender;
+window.soloRender=function(){
+  var r=_soloRender.apply(this,arguments), q=(window.SOLO||[])[solo.i];
+  if(q) logTouch(solo.i,null,q);
+  return r;
+};
+var _soloAnswer=window.soloAnswer;
+window.soloAnswer=function(pick){
+  var q=(window.SOLO||[])[solo.i];
+  var e=logTouch(solo.i,null,q); e.ok=q?(pick===q.a):null; e.pick=pick;
+  return _soloAnswer.apply(this,arguments);
+};
+var _soloEnd=window.soloEnd;
+window.soloEnd=function(){
+  var r=_soloEnd.apply(this,arguments);
+  var n=(window.SOLO||[]).length, max=n*10, c=countBy(null);
+  var pct=max?Math.round(solo.score/max*100):0;
+  showResults({mode:'solo',info:'النتيجة',score:G('soloEndScore').textContent,cup:G('soloCup').textContent,
+    title:G('soloEndTitle').textContent,msg:G('soloEndMsg').textContent,name:true,againLabel:'إعادة التحدي',
+    scoreNum:solo.score,max:max,pct:pct,
+    rows:[{name:'نتيجتك',color:'#38bdf8',score:solo.score,sub:ar(c.ok)+' إجابة صحيحة من '+ar(c.n)}],
+    again:function(){ soloStart(); }});
+  return r;
+};
+/* ---------- ربط نهاية المسابقة الجماعية ---------- */
+var _groupRender=window.groupRender;
+window.groupRender=function(){
+  var r=_groupRender.apply(this,arguments), q=(window.GROUP||[])[grp.i];
+  if(q) logTouch(grp.i,grp.turn,q);
+  return r;
+};
+var _groupAnswer=window.groupAnswer;
+window.groupAnswer=function(pick){
+  var q=(window.GROUP||[])[grp.i];
+  var e=logTouch(grp.i,grp.turn,q); e.ok=q?(pick===q.a):null; e.pick=pick;
+  return _groupAnswer.apply(this,arguments);
+};
+var _groupEnd=window.groupEnd;
+window.groupEnd=function(){
+  var r=_groupEnd.apply(this,arguments);
+  var rows=[], who=[], i;
+  for(i=0;i<GROUPS.length;i++){
+    var c=countBy(i);
+    who.push({t:GROUPS[i],color:GCOLORS[i]});
+    rows.push({name:GROUPS[i],color:GCOLORS[i],score:grp.scores[i],sub:ar(c.ok)+' من '+ar(c.n)+' إجابة',raw:grp.scores[i],_i:i});
+  }
+  var best=-1; rows.forEach(function(x){ if(x.raw>best) best=x.raw; });
+  var tops=rows.filter(function(x){ return x.raw===best; });
+  rows.sort(function(a,b){ return b.raw-a.raw || a._i-b._i; });
+  if(tops.length===1) rows.forEach(function(x){ x.crown=(x.raw===best); });
+  showResults({mode:'group',info:'النتيجة النهائية',score:ar(LOG.length)+' سؤال',cup:tops.length>1?'🤝':'🏆',
+    title:G('gWinner').textContent,msg:'مبروك! مسابقة قوية — '+ar(LOG.length)+' سؤالًا',
+    rows:rows,who:who,againLabel:'مسابقة جديدة',again:function(){ groupSetup(); }});
+  return r;
+};
+
+/* ---------- تحدي مجموعتين ---------- */
+var chal={a:'المجموعة الأولى',b:'المجموعة الثانية',qs:[],i:0,turn:0,sa:0,sb:0,locked:false};
+var chalTimer=Timer(G('chArc'),G('chNum'),G('chRing'),function(){ chalTimeout(); });
+function chalSrc(){ return (window.SOLO&&window.SOLO.length)?window.SOLO:(window.GROUP||[]); }
+function chalSetup(){
+  var src=chalSrc(), pairs=Math.floor(src.length/2);
+  G('chalSetupSub').textContent = pairs<1 ? 'هذا الدرس لا يحوي سؤالين بعد'
+    : ('عدد الأسئلة '+ar(pairs*2)+' — '+ar(pairs)+' لكل مجموعة بالتناوب، ومؤقت ٣٠ ثانية للسؤال');
+  G('chalNameA').value=chal.a; G('chalNameB').value=chal.b;
+  show('scChalSetup'); window.scrollTo(0,0);
+}
+function chalStart(){
+  var src=chalSrc(), pairs=Math.floor(src.length/2); if(pairs<1) return;
+  chal.a=(G('chalNameA').value||'').replace(/\s+/g,' ').trim()||'المجموعة الأولى';
+  chal.b=(G('chalNameB').value||'').replace(/\s+/g,' ').trim()||'المجموعة الثانية';
+  chal.qs=src.slice(0,pairs*2); chal.i=0; chal.turn=0; chal.sa=0; chal.sb=0; chal.locked=false;
+  LOG=[]; show('scChal'); chalRender();
+}
+function chalRender(){
+  var q=chal.qs[chal.i]; if(!q) return chalEnd();
+  if(window.shuffleQ) shuffleQ(q);
+  chal.locked=false;
+  var nm=chal.turn?chal.b:chal.a, col=chal.turn?GCOLORS[3]:GCOLORS[0];
+  G('chInfo').textContent='سؤال '+ar(chal.i+1)+' من '+ar(chal.qs.length);
+  G('chScore').textContent=ar(chal.sa)+' · '+ar(chal.sb);
+  G('chTurnLabel').innerHTML='دور<br><b style="color:'+col+'">'+esc(nm)+'</b>';
+  var tb=G('chTurnbar'); tb.innerHTML='';
+  [[chal.a,chal.sa,GCOLORS[0]],[chal.b,chal.sb,GCOLORS[3]]].forEach(function(x,k){
+    var c=document.createElement('span'); c.className='gchip'+(k===chal.turn?' now':''); c.textContent=x[0]+' · '+ar(x[1]); tb.appendChild(c);
+  });
+  G('chQ').innerHTML=fmtNuc(q.q);
+  var box=G('chOpts'); box.innerHTML='';
+  var letters=['أ','ب','ج','د'];
+  q.o.forEach(function(txt,idx){
+    var b=document.createElement('button'); b.className='opt'; b.type='button';
+    b.innerHTML='<span class="k">'+letters[idx]+'</span><span>'+fmtNuc(txt)+'</span>';
+    b.addEventListener('click',function(){ chalAnswer(idx); });
+    box.appendChild(b);
+  });
+  G('chFb').className='fb'; G('chNext').style.display='none';
+  logTouch(chal.i,chal.turn,q);
+  SFX.start(); chalTimer.start(30);
+}
+function chalAnswer(pick){
+  if(chal.locked) return; chal.locked=true; chalTimer.stop();
+  var q=chal.qs[chal.i], ok=pick===q.a, btns=G('chOpts').children;
+  var e=logTouch(chal.i,chal.turn,q); e.ok=ok; e.pick=pick;
+  for(var i=0;i<btns.length;i++){ btns[i].disabled=true; if(i===q.a) btns[i].classList.add('correct'); if(i===pick&&!ok) btns[i].classList.add('wrong'); }
+  var fb=G('chFb'), nm=chal.turn?chal.b:chal.a;
+  if(ok){ if(chal.turn) chal.sb+=10; else chal.sa+=10; SFX.correct(); fb.className='fb ok on';
+    G('chFbBig').textContent='إجابة صحيحة! +١٠ لـ '+nm; G('chFbExp').innerHTML=fmtNuc(q.e); }
+  else { SFX.wrong(); fb.className='fb no on'; G('chFbBig').textContent='إجابة غير صحيحة';
+    G('chFbExp').innerHTML=fmtNuc('الإجابة الصحيحة: '+q.o[q.a]+' — '+q.e); }
+  G('chScore').textContent=ar(chal.sa)+' · '+ar(chal.sb);
+  G('chNext').style.display='block';
+  G('chNext').textContent=(chal.i===chal.qs.length-1)?'النتيجة النهائية':('دور '+(chal.turn?chal.a:chal.b));
+}
+function chalTimeout(){
+  if(chal.locked) return; chal.locked=true;
+  var q=chal.qs[chal.i], btns=G('chOpts').children;
+  for(var i=0;i<btns.length;i++){ btns[i].disabled=true; if(i===q.a) btns[i].classList.add('correct'); }
+  SFX.timeup(); G('chFb').className='fb no on';
+  G('chFbBig').textContent='انتهى الوقت ⏰';
+  G('chFbExp').innerHTML=fmtNuc('الإجابة الصحيحة: '+q.o[q.a]+' — '+q.e);
+  G('chNext').style.display='block';
+  G('chNext').textContent=(chal.i===chal.qs.length-1)?'النتيجة النهائية':('دور '+(chal.turn?chal.a:chal.b));
+}
+function chalEnd(){
+  var who=[{t:chal.a,color:GCOLORS[0]},{t:chal.b,color:GCOLORS[3]}];
+  var ca=countBy(0), cb=countBy(1);
+  var rows=[{name:chal.a,color:GCOLORS[0],score:chal.sa,sub:ar(ca.ok)+' من '+ar(ca.n)+' إجابة'},
+            {name:chal.b,color:GCOLORS[3],score:chal.sb,sub:ar(cb.ok)+' من '+ar(cb.n)+' إجابة'}];
+  var win = chal.sa===chal.sb ? null : (chal.sa>chal.sb?0:1);
+  var best=Math.max(chal.sa,chal.sb);
+  rows.sort(function(x,y){ return y.score-x.score; });
+  if(win!=null) rows.forEach(function(r){ r.crown=(r.score===best); });
+  SFX.win();
+  showResults({mode:'chal',info:'نتيجة التحدي',score:ar(chal.sa)+' · '+ar(chal.sb),cup:win==null?'🤝':'🏆',
+    title: win==null ? ('تعادل: '+chal.a+' و '+chal.b) : ('الفائزة: '+(win?chal.b:chal.a)),
+    msg:(win==null?'تعادل مثير':'فارق '+ar(Math.abs(chal.sa-chal.sb))+' نقطة')+' — '+ar(chal.qs.length)+' سؤالًا',
+    rows:rows,who:who,againLabel:'تحدي جديد',again:function(){ chalSetup(); }});
+}
+/* ---------- إعادة ضبط السجل ---------- */
+var _soloStart=window.soloStart;
+window.soloStart=function(){ LOG=[]; return _soloStart.apply(this,arguments); };
+var _groupStart=window.groupStart;
+window.groupStart=function(){ LOG=[]; return _groupStart.apply(this,arguments); };
+/* ---------- الأزرار ---------- */
+G('btnChal').addEventListener('click',function(){ if(window.ac) ac(); chalSetup(); });
+G('btnBoard').addEventListener('click',function(){ if(window.ac) ac(); showBoard(); });
+G('chalSetupBack').addEventListener('click',function(){ show('scMenu'); });
+G('chalSetupHome').addEventListener('click',function(){ show('scMenu'); refreshLast(); });
+G('chalGo').addEventListener('click',function(){ if(window.ac) ac(); chalStart(); });
+G('chBack').addEventListener('click',function(){ chalTimer.stop(); show('scMenu'); });
+G('chNext').addEventListener('click',function(){
+  chal.i++; chal.turn=1-chal.turn;
+  if(chal.i>=chal.qs.length) chalEnd(); else chalRender();
+});
+G('resBack').addEventListener('click',function(){ chalTimer.stop(); show('scMenu'); refreshLast(); });
+G('resHome').addEventListener('click',function(){ chalTimer.stop(); show('scMenu'); refreshLast(); });
+G('resAgain').addEventListener('click',function(){ chalTimer.stop(); if(lastGame&&lastGame.again) lastGame.again(); });
+G('resBoard').addEventListener('click',function(){ showBoard(); });
+G('resSave').addEventListener('click',function(){
+  if(!lastGame||lastGame.mode!=='solo') return;
+  var n=(G('resName').value||'').replace(/\s+/g,' ').trim();
+  if(!n){ G('resNote').className='resnote'; G('resNote').textContent='اكتب الاسم أولًا'; return; }
+  if(n.length>24) n=n.slice(0,24);
+  var res=boardAdd(n,lastGame.scoreNum,lastGame.max,lastGame.pct,'');
+  G('resNote').className='resnote ok';
+  G('resNote').textContent = res==='keep' ? ('لدى '+n+' نتيجة أفضل محفوظة، أبقيناها') : ('حُفظت نتيجة '+n+' في لوحة المتصدرين');
+  G('resSave').disabled=true; setTimeout(function(){ G('resSave').disabled=false; },800);
+});
+G('resName').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); G('resSave').click(); } });
+G('boardBack').addEventListener('click',function(){ show('scMenu'); });
+G('boardHome').addEventListener('click',function(){ show('scMenu'); refreshLast(); });
+G('boardClear').addEventListener('click',function(){
+  if(!confirm('مسح لوحة المتصدرين من هذا الجهاز؟')) return;
+  try{ localStorage.removeItem(LKEY); }catch(e){}
+  renderBoard();
+});
+/* ---------- منع تصغير شاشات القوائم الطويلة ---------- */
+var _fit=window.fitScreen;
+window.fitScreen=function(){
+  var s=document.querySelector('.screen.on');
+  if(s && (s.id==='scResults'||s.id==='scBoard'||s.id==='scChalSetup')){ s.style.zoom=''; return; }
+  return _fit.apply(this,arguments);
+};
+var st3=document.createElement('style');
+st3.textContent='#chTurnbar{flex-wrap:wrap;overflow:visible;justify-content:center}.wtag{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(250,204,21,.22);border:1px solid rgba(250,204,21,.7);color:#fde68a;margin-inline-end:6px}html[data-theme="playful"] .wtag{background:#FFE9A8;border:2px solid #123E35;color:#7A4A00}html[data-theme="sharp"] .wtag{background:#FFE9A8;border:1px solid #0B0F14;color:#0B0F14;border-radius:3px}html[data-theme="flat"] .wtag{background:#FEF3C7;border:1px solid #D4A017;color:#7A4A00}.grow .gn small.gsub{display:block;font-size:10.5px;font-weight:600;opacity:.85;margin-top:2px}#resRows .grow .gn{white-space:normal;line-height:1.35}';
+document.head.appendChild(st3);
+})();
+
+</script>
 </body>
 </html>
