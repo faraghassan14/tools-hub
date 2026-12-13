@@ -70,7 +70,7 @@ body{font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;backgroun
 .nu .st{display:inline-flex;flex-direction:column;justify-content:center;line-height:.92;font-size:.72em;margin-right:.12em;text-align:center;color:#cbe9ff}
 .nu .st i{font-style:normal;display:block}
 .nu sup.chg{font-size:.74em;line-height:1;align-self:flex-start;margin-top:-.05em;margin-left:.05em;color:#fde68a}
-.who .nm{font-size:15.5px;font-weight:800;line-height:1.3;color:#fff;white-space:nowrap;letter-spacing:-.3px;text-shadow:0 2px 12px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.9)}
+.who .nm{font-size:17px;font-weight:800;line-height:1.3;color:#fff;white-space:nowrap;letter-spacing:-.3px;text-shadow:0 2px 12px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.9)}
 .who .sb{font-size:14.5px;color:#bfe4ff;margin-top:3px;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .who .sub{font-size:11.5px;color:#dbeafe;margin-top:2px;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .sndbtn{position:fixed;z-index:6;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);left:10px;background:rgba(8,20,36,.55);border:1px solid rgba(125,211,252,.45);color:#e0f2fe;width:36px;height:36px;border-radius:12px;font-size:16px;line-height:1}
@@ -153,7 +153,7 @@ body{font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;backgroun
 .qitem .bd.hard{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
 .landmid{margin:auto 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 10px 60px;text-align:center}
 .landmark{font-size:46px;filter:drop-shadow(0 6px 18px rgba(56,189,248,.45))}
-.landtitle{font-size:24px;font-weight:800;color:#fff;text-shadow:0 3px 18px rgba(56,189,248,.4)}
+.landtitle{font-size:26.5px;font-weight:800;color:#fff;text-shadow:0 3px 18px rgba(56,189,248,.4)}
 .landsub{font-size:12px;color:#a7bfd8}
 .startbtn{margin-top:24px;width:72%;max-width:300px;border:none;border-radius:18px;padding:15px;font-size:18px;font-weight:800;font-family:inherit;color:#04212b;background:linear-gradient(135deg,#22d3ee,#38bdf8);box-shadow:0 12px 30px rgba(56,189,248,.45)}
 .startbtn:active{transform:scale(.99)}
@@ -809,6 +809,11 @@ html[data-theme="flat"] .card{padding:14px}
 .lt{direction:ltr;unicode-bidi:isolate;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Liberation Sans","DejaVu Sans",sans-serif;font-feature-settings:"kern" 1}
 .opt .lt,.qitem .tx .lt{font-weight:700}
 .lt{white-space:normal;overflow-wrap:break-word}
+/* ===== رمز النظير/الأيون: الرمز بحجمه الطبيعي، العدد الكتلي أصغر وأعلى يساره، والشحنة أعلى يمينه ===== */
+.iso{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.iso sup{font-size:.6em;line-height:0;vertical-align:baseline;position:relative;top:-.62em;font-weight:inherit}
+.iso sup.ms{margin-right:.02em}
+.iso sup.chg{margin-left:.03em}
 .qitem .tx{-webkit-line-clamp:none;display:block;overflow:visible}
 .qlist{padding-bottom:64px}
 /* ===== شبكة أرقام الأسئلة + منع التمرير ===== */
@@ -994,7 +999,6 @@ html[data-theme="playful"] .lchip:active{transform:translate(1px,1px);box-shadow
     <div class="who">
       <div class="nm">The chemist: Farag Hassan</div>
       <div class="sb">لعبة الكيمياء التفاعلية</div>
-      <div class="sub">الصفان العاشر والحادي عشر — الفصل الدراسي الأول</div>
     </div>
   </div>
 
@@ -1633,7 +1637,68 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
     Array.prototype.forEach.call(document.querySelectorAll('.screen'),function(s){ mo.observe(s,{attributes:true,attributeFilter:['class']}); });
     setTimeout(upd,300); setTimeout(upd,1500);
   })();
-  (function(){ var f=window.fmtNuc; if(typeof f==='function'){ window.fmtNuc=function(t){ return f(window.isoBidi(String(t))); }; } })();
+  (function(){
+    /* ===== عرض رموز النظائر والأيونات والأقواس =====
+       لا مطابقة آلية لأي رقم قبل حرف كبير: رموز النظائر مكتوبة هنا واحدة واحدة،
+       فلا تتأثر H2O و CO2 ولا المعاملات مثل 2Na ولا تكوينات الإلكترونات مثل 1s² 2p⁶. */
+    var ISO={'16O':['16','O'],'24Mg':['24','Mg'],'23Na':['23','Na'],'31P':['31','P'],'28Si':['28','Si'],'52Cr':['52','Cr'],'63Cu':['63','Cu']};
+    var SUP='[\u207A\u207B\u2212][\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079]*';
+    var ISO_RE=new RegExp('(^|[^A-Za-z0-9])(16O|24Mg|23Na|31P|28Si|52Cr|63Cu)('+SUP+')?(?![A-Za-z0-9])','g');
+    var CHG_RE=new RegExp('(^|[^A-Za-z])([A-Z][a-z]?)('+SUP+')(?![A-Za-z0-9\u2070-\u2079])','g');
+    var SUPMAP={'\u207A':'+','\u207B':'\u2212','\u2212':'\u2212','\u2070':'0','\u00B9':'1','\u00B2':'2','\u00B3':'3','\u2074':'4','\u2075':'5','\u2076':'6','\u2077':'7','\u2078':'8','\u2079':'9'};
+    var PH=[];
+    function tok(html){ PH.push(html); return String.fromCharCode(0xE000+PH.length-1); }
+    function restore(s){
+      var guard=0;
+      while(/[\uE000-\uF8FF]/.test(s) && guard++<20){
+        var prev=s;
+        s=s.replace(/[\uE000-\uF8FF]/g,function(c){ var i=c.charCodeAt(0)-0xE000; return PH[i]===undefined?c:PH[i]; });
+        if(s===prev) break;
+      }
+      return s;
+    }
+    function conv(c){ var o=''; for(var i=0;i<c.length;i++){ var ch=c.charAt(i); o+=(SUPMAP[ch]||ch); } return o; }
+    /* رمز النظير: العدد الكتلي أعلى يسار الرمز، والشحنة أعلى يمينه، والرمز بحجمه الطبيعي */
+    function isoInText(t){
+      return t.replace(ISO_RE,function(all,lead,sym,chg){
+        var p=ISO[sym];
+        return lead+'<span class="iso"><sup class="ms">'+p[0]+'</sup>'+p[1]+(chg?'<sup class="chg">'+conv(chg)+'</sup>':'')+'</span>';
+      }).replace(CHG_RE,function(all,lead,sym,chg){
+        return lead+'<span class="iso">'+sym+'<sup class="chg">'+conv(chg)+'</sup></span>';
+      });
+    }
+    /* يطبّق الدالة على مقاطع النص فقط، لا على الوسوم، فلا تتفكك الصيغة الواحدة */
+    function mapText(html,fn){
+      return String(html).split(/(<[^>]*>)/).map(function(part,i){ return (i%2)?part:fn(part); }).join('');
+    }
+    /* الأقواس: المجموعة العربية تُعزل اتجاهيًا كوحدة فلا ينفصل القوس عن الرقم ولا ينقلب.
+       مجموعات الرموز والوحدات مثل (aq) تُترك كما هي حتى تبقى الصيغة كلها وحدة LTR واحدة. */
+    function parens(s){
+      var out='',i=0;
+      while(i<s.length){
+        if(s.charAt(i)==='('){
+          var j=s.indexOf(')',i+1);
+          if(j>i && s.slice(i+1,j).indexOf('(')<0){
+            var inner=s.slice(i+1,j);
+            if(/[\u0600-\u06FF]/.test(inner)){ out+=tok('<bdi>('+inner+')</bdi>'); i=j+1; continue; }
+          }
+        }
+        out+=s.charAt(i); i++;
+      }
+      return out;
+    }
+    window.fmtNuc=function(t){
+      PH=[];
+      var s=String(t==null?'':t);
+      s=s.replace(/\[\[(\d+),(\d+),([A-Za-z]+)(?:,([^\]]+))?\]\]/g,function(_,m,z,sym,c){
+        return tok(window.nuc?window.nuc(m,z,sym,c||''):'');
+      });
+      s=parens(s);
+      s=window.isoBidi(s);
+      s=restore(s);
+      return mapText(s,isoInText);
+    };
+  })();
   var ORD = ["الدرس الأول", "الدرس الثاني", "الدرس الثالث", "الدرس الرابع", "الدرس الخامس", "الدرس السادس", "الدرس السابع", "الدرس الثامن", "الدرس التاسع", "الدرس العاشر", "الدرس الحادي عشر", "الدرس الثاني عشر", "الدرس الثالث عشر", "الدرس الرابع عشر", "الدرس الخامس عشر", "الدرس السادس عشر", "الدرس السابع عشر", "الدرس الثامن عشر", "الدرس التاسع عشر", "الدرس العشرون", "الدرس الحادي والعشرون"];
   var GRADES = [{"id": "g11", "name": "الحادي عشر", "units": [{"id": "u1", "name": "الوحدة الأولى: التركيب الذري", "lessons": ["1-1", "1-2", "1-3", "1-4"]}, {"id": "u2", "name": "الوحدة الثانية: الحسابات الكيميائية", "lessons": ["2-1", "2-2", "2-3", "2-4"]}, {"id": "u3", "name": "الوحدة الثالثة: الروابط الكيميائية", "lessons": ["3-1", "3-2", "3-3", "3-4", "3-5", "3-6", "3-7", "3-8"]}, {"id": "u4", "name": "الوحدة الرابعة: الأكسدة والاختزال", "lessons": ["4-1", "4-2", "4-3"]}, {"id": "u5", "name": "الوحدة الخامسة: الاتزان الكيميائي", "lessons": ["5-1", "5-2"]}]}, {"id": "g10", "name": "العاشر", "units": [{"id": "g10u1", "name": "الوحدة الأولى: الفلزات", "lessons": ["g10-1-1", "g10-1-2", "g10-1-3", "g10-1-4"]}, {"id": "g10u2", "name": "الوحدة الثانية: الحديد", "lessons": ["g10-2-1", "g10-2-2", "g10-2-3", "g10-2-4"]}, {"id": "g10u3", "name": "الوحدة الثالثة: الكيمياء الكمية", "lessons": ["g10-3-1", "g10-3-2", "g10-3-3", "g10-3-4", "g10-3-5"]}, {"id": "g10u4", "name": "الوحدة الرابعة: الكيمياء العضوية", "lessons": ["g10-4-1", "g10-4-2", "g10-4-3"]}]}, {"id": "g12", "name": "الثاني عشر", "units": [{"id": "g12u1", "name": "الوحدة الأولى: الاتزان في المحاليل المائية", "lessons": ["g12-1-1", "g12-1-2", "g12-1-3", "g12-1-4", "g12-1-5", "g12-1-6", "g12-1-7"]}, {"id": "g12u2", "name": "الوحدة الثانية: الكيمياء الكهربائية", "lessons": ["g12-2-1", "g12-2-2", "g12-2-3", "g12-2-4", "g12-2-5", "g12-2-6"]}, {"id": "g12u3", "name": "الوحدة الثالثة: طاقة الشبكة البلورية", "lessons": ["g12-3-1", "g12-3-2", "g12-3-3", "g12-3-4"]}, {"id": "g12u4", "name": "الوحدة الرابعة: مشتقات الهيدروكربونات (1)", "lessons": ["g12-4-1", "g12-4-2", "g12-4-3", "g12-4-4", "g12-4-5", "g12-4-6"]}]}];
   var UNITS = GRADES[0].units;
@@ -1755,8 +1820,6 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
       curGrade=i; dGrade.val.textContent=GRADES[i].name;
       UNITS=GRADES[i].units; curUnit=0;
       dUnit.val.textContent=shortName(UNITS[0]);
-      var sub=document.querySelector('#scMenu .who .sub');
-      if(sub) sub.textContent='الصف '+GRADES[i].name+' — الفصل الدراسي الأول';
       refreshLessonLabel(); pickLesson(0);
     });
   });
