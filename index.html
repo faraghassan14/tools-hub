@@ -128,12 +128,38 @@
   #exitBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
   #bye{position:fixed;inset:0;z-index:999;background:#141824;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px;color:#eef1f6;font-size:17px;line-height:1.8}
   #bye button{font-family:inherit;font-size:17px;font-weight:700;padding:14px 26px;border-radius:14px;border:0;background:#12836f;color:#fff;cursor:pointer}
+
+  /* themes */
+  #themeBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+  #themeMenu{position:fixed;inset:0;z-index:900;background:rgba(5,8,14,.6);display:none;align-items:center;justify-content:center;padding:20px}
+  #themeMenu.open{display:flex}
+  #themeMenu .box{background:#1e2433;color:#eef1f6;border:1px solid #2b3346;border-radius:20px;padding:16px;width:100%;max-width:340px}
+  #themeMenu h3{font-size:16px;margin:2px 4px 12px}
+  #themeMenu button.opt{display:flex;align-items:center;gap:12px;width:100%;font-family:inherit;font-size:16px;font-weight:600;color:inherit;background:#151a27;border:2px solid #2b3346;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;text-align:right}
+  #themeMenu button.opt.on{border-color:#1b9c7c;background:#10332f}
+  #themeMenu button.opt span.i{font-size:22px}
+  #themeMenu button.cls{width:100%;font-family:inherit;font-size:14px;background:transparent;color:#a6aec2;border:0;padding:8px;cursor:pointer}
+  html[data-theme="light"] body{background:#eef1f6;color:#1a2030}
+  html[data-theme="light"] header{color:#fff}
+  html[data-theme="light"] .section-title{color:#5b6478}
+  html[data-theme="light"] .card{background:#fff;border-color:#d5dbe8;box-shadow:0 4px 14px rgba(30,40,70,.10)}
+  html[data-theme="light"] .card:active{background:#f1f4fa;border-color:#b8c2d8}
+  html[data-theme="light"] .card .desc{color:#5a6379}
+  html[data-theme="light"] .card .chev{color:#98a1b6}
+  html[data-theme="light"] footer{color:#6d7488}
+  html[data-theme="light"] footer b{color:#3b4458}
+  html[data-theme="light"] #toolOverlay{background:#eef1f6}
+  html[data-theme="light"] #toolBar{background:#fff;border-bottom-color:#d5dbe8}
+  html[data-theme="light"] #toolName{color:#2b3346}
+  html[data-theme="light"] #toolFrame{background:#eef1f6}
+  html[data-theme="light"]:not([data-tool="chem-game"]) #toolFrame{filter:invert(1) hue-rotate(180deg)}
+  html[data-theme="light"] #toolLoading{color:#5b6478}
 </style>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <script>
-/*BUILD:v20261213s3*/
+/*BUILD:v20261216w2*/
 (function(){
-  var B="v20261213s3";
+  var B="v20261216w2";
   try{
     fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/\/\*BUILD:([^*]+)\*\//);
@@ -149,6 +175,7 @@
 <body>
 
 <header>
+  <button id="themeBtn" type="button" aria-label="الثيمات">&#127912;</button>
   <button id="exitBtn" type="button" aria-label="إغلاق">&#10005;</button>
   <div class="logo"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 3h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M10 3v5.2L4.6 17.4A2.4 2.4 0 0 0 6.7 21h10.6a2.4 2.4 0 0 0 2.1-3.6L14 8.2V3" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.2 14.5h9.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg></div>
   <h1>حافظة الأدوات</h1>
@@ -307,6 +334,41 @@
     setTimeout(function(){bye.style.display="flex"},350);
   });
   document.getElementById("reopen").addEventListener("click",function(){location.replace(location.pathname)});
+})();
+</script>
+<div id="themeMenu"><div class="box"><h3>الثيمات</h3>
+  <button class="opt" data-t="dark" type="button"><span class="i">&#127769;</span>داكن</button>
+  <button class="opt" data-t="light" type="button"><span class="i">&#9728;&#65039;</span>فاتح</button>
+  <button class="cls" type="button" id="themeClose">إغلاق</button></div></div>
+<script>
+(function(){
+  var KEY="hub_theme_v1", root=document.documentElement, meta=document.querySelector('meta[name=theme-color]');
+  var frame=document.getElementById("toolFrame");
+  function get(){ try{ return localStorage.getItem(KEY)==="light"?"light":"dark"; }catch(e){ return "dark"; } }
+  var INJ="img:not(.sheet img),canvas:not(.sheet canvas),video,.sheet,.doc-keep{filter:invert(1) hue-rotate(180deg)}";
+  function inject(){
+    root.setAttribute("data-tool", location.hash.slice(1));
+    if(location.hash==="#chem-game") return;
+    try{
+      var d=frame.contentDocument; if(!d||!d.head) return;
+      var old=d.getElementById("hubThemeFix"); if(old) old.remove();
+      if(get()==="light"){ var st=d.createElement("style"); st.id="hubThemeFix"; st.textContent=INJ; d.head.appendChild(st); }
+    }catch(e){}
+  }
+  function apply(t){
+    if(t==="light") root.setAttribute("data-theme","light"); else root.removeAttribute("data-theme");
+    if(meta) meta.setAttribute("content", t==="light"?"#eef1f6":"#141824");
+    [].forEach.call(document.querySelectorAll("#themeMenu .opt"),function(b){ b.classList.toggle("on", b.getAttribute("data-t")===t); });
+    inject();
+  }
+  apply(get());
+  frame.addEventListener("load",function(){ setTimeout(inject,50); });
+  var menu=document.getElementById("themeMenu");
+  document.getElementById("themeBtn").addEventListener("click",function(){ menu.classList.add("open"); });
+  document.getElementById("themeClose").addEventListener("click",function(){ menu.classList.remove("open"); });
+  menu.addEventListener("click",function(e){ if(e.target===menu) menu.classList.remove("open"); });
+  [].forEach.call(menu.querySelectorAll(".opt"),function(b){ b.addEventListener("click",function(){
+    var t=b.getAttribute("data-t"); try{ localStorage.setItem(KEY,t); }catch(e){} apply(t); menu.classList.remove("open"); }); });
 })();
 </script>
 </body>
