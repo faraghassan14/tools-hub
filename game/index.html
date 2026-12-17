@@ -16,18 +16,53 @@
   if(['playful','classic','sharp','glow','flat'].indexOf(t)<0) t='playful';
   document.documentElement.setAttribute('data-theme',t);
   var PALS={
+    playful:{bg0:'#FFF8EC',bg1:'#FFF3E2',bg2:'#FFEFD8',
+      orbitRGB:'255,139,107',
+      electron:'rgba(47,163,124,.95)',glow:'rgba(18,62,53,.22)',
+      n1:'rgba(255,209,102,.95)',n2:'rgba(232,98,63,.55)',n3:'rgba(232,98,63,0)',
+      dot:'rgba(232,98,63,.9)',warn:'#E8623F',
+      gcolors:['#0E7490','#1E7A57','#B45309','#A63A76','#2F5BFF','#6D28D9']},
     sharp:{bg0:'#F4F6F8',bg1:'#EDF1F6',bg2:'#E6ECF3',orbitRGB:'31,94,255',electron:'rgba(31,94,255,.95)',glow:'rgba(11,15,20,.20)',n1:'rgba(255,216,77,.95)',n2:'rgba(31,94,255,.55)',n3:'rgba(31,94,255,0)',dot:'rgba(31,94,255,.9)',warn:'#E23A1F',gcolors:['#1F5EFF','#0E8F5E','#B45309','#A63A76','#6D28D9','#0B0F14']},
     glow:{bg0:'#060B16',bg1:'#0A1526',bg2:'#050A14',orbitRGB:'34,211,238',electron:'rgba(34,211,238,.95)',glow:'rgba(34,211,238,.55)',n1:'rgba(168,85,247,.95)',n2:'rgba(34,211,238,.65)',n3:'rgba(34,211,238,0)',dot:'rgba(34,211,238,.95)',warn:'#F472B6',gcolors:['#22D3EE','#A855F7','#F472B6','#34D399','#60A5FA','#FBBF24']},
     flat:{bg0:'#FFFFFF',bg1:'#F8FAFC',bg2:'#F1F5F9',orbitRGB:'37,99,235',electron:'rgba(37,99,235,.90)',glow:'rgba(31,41,55,.10)',n1:'rgba(219,234,254,.95)',n2:'rgba(37,99,235,.35)',n3:'rgba(37,99,235,0)',dot:'rgba(37,99,235,.85)',warn:'#DC2626',gcolors:['#2563EB','#059669','#D97706','#7C3AED','#DC2626','#0F766E']}
   };
-  if(PALS[t]) window.CHEM_PAL=PALS[t];
-  if(t==='playful') window.CHEM_PAL={
-    bg0:'#FFF8EC',bg1:'#FFF3E2',bg2:'#FFEFD8',
-    orbitRGB:'255,139,107',
-    electron:'rgba(47,163,124,.95)',glow:'rgba(18,62,53,.22)',
-    n1:'rgba(255,209,102,.95)',n2:'rgba(232,98,63,.55)',n3:'rgba(232,98,63,0)',
-    dot:'rgba(232,98,63,.9)',warn:'#E8623F',
-    gcolors:['#0E7490','#1E7A57','#B45309','#A63A76','#2F5BFF','#6D28D9']
+  /* setPal keeps the SAME palette object identity, so the background canvas
+     (which captured the reference at load) recolors immediately. */
+  function setPal(id){
+    var p=PALS[id]; if(!p) return;
+    var cur=window.CHEM_PAL;
+    if(cur && typeof cur==='object' && cur!==p){
+      for(var k in cur){ try{ delete cur[k]; }catch(e){} }
+      for(var k2 in p){ cur[k2]=p[k2]; }
+    } else {
+      window.CHEM_PAL=p;
+    }
+  }
+  setPal(t);
+  if(!window.CHEM_PAL) window.CHEM_PAL={};
+  /* تبديل الثيم داخل الصفحة نفسها — بلا إعادة تحميل وبلا انتقال إلى أي رابط.
+     داخل «الحافظة» تعمل اللعبة في إطار srcdoc، وأي انتقال من هناك ينتهي بصفحة ٤٠٤. */
+  window.applyChemTheme=function(id){
+    if(['playful','sharp','glow','flat'].indexOf(id)<0) return false;
+    document.documentElement.setAttribute('data-theme',id);
+    setPal(id);
+    try{ localStorage.setItem('chemTheme',id); }catch(e){}
+    try{
+      if(window.GCOLORS && window.CHEM_PAL && CHEM_PAL.gcolors){
+        for(var i=0;i<GCOLORS.length && i<CHEM_PAL.gcolors.length;i++) GCOLORS[i]=CHEM_PAL.gcolors[i];
+      }
+    }catch(e){}
+    try{
+      var s=document.getElementById('soloArc'), g=document.getElementById('gArc');
+      if(s) s.setAttribute('stroke', id==='playful'?'#2FA37C':(s.getAttribute('data-base')||s.getAttribute('stroke')));
+      if(g) g.setAttribute('stroke', id==='playful'?'#E8623F':(g.getAttribute('data-base')||g.getAttribute('stroke')));
+    }catch(e){}
+    try{
+      var mt=document.querySelector('meta[name="theme-color"]');
+      if(mt) mt.setAttribute('content', id==='glow'?'#060B16':(id==='sharp'?'#F4F6F8':(id==='flat'?'#FFFFFF':'#0b1220')));
+    }catch(e){}
+    try{ if(typeof window.onChemTheme==='function') window.onChemTheme(id); }catch(e){}
+    return true;
   };
 })();
 </script>
@@ -1599,14 +1634,14 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
 </script>
 <script>
 (function(){
-  var pal=window.CHEM_PAL, t=document.documentElement.getAttribute('data-theme');
+  var t=document.documentElement.getAttribute('data-theme');
   var s=document.getElementById('soloArc'), g=document.getElementById('gArc');
+  if(s) s.setAttribute('data-base',s.getAttribute('stroke')||'');
+  if(g) g.setAttribute('data-base',g.getAttribute('stroke')||'');
   if(t==='playful'){
     if(s){ s.setAttribute('stroke','#2FA37C'); }
     if(g){ g.setAttribute('stroke','#E8623F'); }
   }
-  if(s) s.setAttribute('data-base',s.getAttribute('stroke'));
-  if(g) g.setAttribute('data-base',g.getAttribute('stroke'));
 })();
 </script>
 <script>
@@ -1963,8 +1998,12 @@ var MOTI=["استعد… كل سؤال خطوة للأمام 🧪","الكيمي
     t.dots.forEach(function(c){ var i=document.createElement('i'); i.style.background=c; dots.appendChild(i); });
     b.appendChild(nm); b.appendChild(dots);
     b.addEventListener('click', function(){
-      try{ localStorage.setItem('chemTheme', t.id); }catch(e){}
-      location.href = location.pathname + (location.hash||'');
+      var ok=false;
+      try{ ok=!!(window.applyChemTheme && window.applyChemTheme(t.id)); }catch(e){ ok=false; }
+      if(!ok){ try{ localStorage.setItem('chemTheme', t.id); }catch(e){} }
+      var cards=list.querySelectorAll('.thcard');
+      for(var ci=0;ci<cards.length;ci++){ cards[ci].classList.toggle('on', cards[ci]===b); }
+      if(typeof window.fitScreen==='function') setTimeout(window.fitScreen,30);
     });
     list.appendChild(b);
   });
