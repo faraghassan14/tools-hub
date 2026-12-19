@@ -1013,6 +1013,10 @@ html[data-theme="playful"] .lchip:active{transform:translate(1px,1px);box-shadow
 .screen::-webkit-scrollbar-thumb{background:rgba(125,211,252,.45);border-radius:99px}
 .screen::-webkit-scrollbar-track{background:transparent}
 #soloNext,#gNext,#shortNext,#examNext,#chNext{position:sticky !important;bottom:calc(env(safe-area-inset-bottom,0px) + 10px) !important;z-index:30 !important;box-shadow:0 10px 26px rgba(2,8,20,.65)}
+/* ===== شاشات الأسئلة: الكارت بيسحب، والزرار ثابت تحت الكارت ===== */
+#scSolo,#scGroup,#scShort,#scExam,#scChal{overflow:hidden !important}
+#scSolo>.card,#scGroup>.card,#scShort>.card,#scExam>.card,#scChal>.card{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#soloNext,#gNext,#shortNext,#examNext,#chNext{position:static !important;flex:0 0 auto !important;margin:10px 0 0 !important}
 </style>
 </head>
 <body>
@@ -2609,6 +2613,16 @@ document.head.appendChild(st3);
     out.push(base(s.slice(last)));
     return out.join('');
   };
+})();
+</script>
+<script>
+/* ===== زرار «التالي» في شريط ثابت تحت الكارت (مش فوق المحتوى) ===== */
+(function(){
+  ["soloNext","gNext","shortNext","examNext","chNext"].forEach(function(id){
+    var b=document.getElementById(id); if(!b||!b.parentNode) return;
+    var card=b.parentNode;
+    if(card&&card.classList&&card.classList.contains("card")){ card.parentNode.insertBefore(b, card.nextSibling); }
+  });
 })();
 </script>
 </body>
