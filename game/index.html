@@ -1386,12 +1386,17 @@ function Timer(arcEl,numEl,ringEl,onEnd){
     get left(){ return left; }
   };
 }
-function stopAllTimers(){ soloTimer&&soloTimer.stop(); groupTimer&&groupTimer.stop(); }
+function stopAllTimers(){ clearAutoNext(); soloTimer&&soloTimer.stop(); groupTimer&&groupTimer.stop(); }
 var soloTimer=null, groupTimer=null;
+/* الانتقال التلقائي للسؤال التالي بعد انتهاء الوقت */
+var autoNextId=null, AUTONEXT_MS=5000;
+function clearAutoNext(){ if(autoNextId){ clearTimeout(autoNextId); autoNextId=null; } }
+function scheduleAutoNext(fn){ clearAutoNext(); autoNextId=setTimeout(function(){ autoNextId=null; fn(); },AUTONEXT_MS); }
 
 /* ================= تحدي فردي ================= */
 var solo={i:0,score:0,locked:false};
 function soloRender(){
+  clearAutoNext();
   var q=SOLO[solo.i]; if(!q) return soloEnd(); if(window.shuffleQ) shuffleQ(q);
   solo.locked=false;
   $("soloInfo").textContent="السؤال "+(solo.i+1)+" من "+SOLO.length;
@@ -1472,7 +1477,8 @@ var HEROSRC="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYYAAAGKCAYAAAAIQuaeA
 $("btnSolo").addEventListener("click",function(){ ac(); soloListScreen(); });
 $("soloListBack").addEventListener("click",function(){ show("scMenu"); });
 $("soloInOrder").addEventListener("click",function(){ ac(); soloStart(0); });
-$("soloNext").addEventListener("click",function(){ solo.i++; if(solo.i>=SOLO.length) soloEnd(); else soloRender(); });
+function soloAdvance(){ clearAutoNext(); solo.i++; if(solo.i>=SOLO.length) soloEnd(); else soloRender(); }
+$("soloNext").addEventListener("click",soloAdvance);
 $("soloBack").addEventListener("click",function(){ stopAllTimers(); show("scMenu"); });
 $("soloEndBack").addEventListener("click",function(){ show("scMenu"); });
 $("soloAgain").addEventListener("click",function(){ soloStart(); });
@@ -1497,6 +1503,7 @@ function groupSetup(){
   show("scGroupSetup");
 }
 function groupRender(){
+  clearAutoNext();
   var q=GROUP[grp.i]; if(!q) return groupEnd(); if(window.shuffleQ) shuffleQ(q);
   grp.locked=false;
   $("gInfo").textContent="سؤال "+(grp.i+1)+" من "+GROUP.length;
@@ -1552,7 +1559,8 @@ function groupTimeout(){
   $("gFbBig").textContent="انتهى الوقت!";
   $("gFbExp").innerHTML=fmtNuc("الإجابة الصحيحة: "+q.o[q.a]+" — "+q.e);
   $("gNext").style.display="block";
-  $("gNext").textContent=(grp.i===GROUP.length-1)?"النتيجة النهائية":"المجموعة التالية";
+  $("gNext").textContent=(grp.i===GROUP.length-1)?"النتيجة النهائية (تلقائي)":"المجموعة التالية (تلقائي)";
+  scheduleAutoNext(groupAdvance);
 }
 function groupEnd(){
   var max=-1, win=[];
@@ -1580,10 +1588,8 @@ $("btnGroup").addEventListener("click",function(){ ac(); groupListScreen(); });
 $("gListBack").addEventListener("click",function(){ show("scMenu"); });
 $("gInOrder").addEventListener("click",function(){ ac(); groupStart(0); });
 $("gStart").addEventListener("click",function(){ grp.i=0; grp.turn=0; show("scGroup"); groupRender(); });
-$("gNext").addEventListener("click",function(){
-  grp.i++; grp.turn=(grp.turn+1)%GROUPS.length;
-  if(grp.i>=GROUP.length) groupEnd(); else groupRender();
-});
+function groupAdvance(){ clearAutoNext(); grp.i++; grp.turn=(grp.turn+1)%GROUPS.length; if(grp.i>=GROUP.length) groupEnd(); else groupRender(); }
+$("gNext").addEventListener("click",groupAdvance);
 $("gBack").addEventListener("click",function(){ stopAllTimers(); show("scMenu"); });
 $("gSetupBack").addEventListener("click",function(){ show("scMenu"); });
 $("gEndBack").addEventListener("click",function(){ show("scMenu"); });
@@ -1600,7 +1606,8 @@ soloTimer=Timer($("soloArc"),$("soloNum"),$("soloRing"),function(){
   $("soloFbBig").textContent="انتهى الوقت ⏰";
   $("soloFbExp").innerHTML=fmtNuc("الإجابة الصحيحة: "+q.o[q.a]+" — "+q.e);
   $("soloNext").style.display="block";
-  $("soloNext").textContent=(solo.i===SOLO.length-1)?"عرض النتيجة":"التالي";
+  $("soloNext").textContent=(solo.i===SOLO.length-1)?"عرض النتيجة (تلقائي)":"التالي (تلقائي)";
+  scheduleAutoNext(soloAdvance);
 });
 groupTimer=Timer($("gArc"),$("gNum"),$("gRing"),function(){ groupTimeout(); });
 
@@ -2452,6 +2459,7 @@ function chalStart(){
   LOG=[]; show('scChal'); chalRender();
 }
 function chalRender(){
+  clearAutoNext();
   var q=chal.qs[chal.i]; if(!q) return chalEnd();
   if(window.shuffleQ) shuffleQ(q);
   chal.locked=false;
@@ -2498,7 +2506,8 @@ function chalTimeout(){
   G('chFbBig').textContent='انتهى الوقت ⏰';
   G('chFbExp').innerHTML=fmtNuc('الإجابة الصحيحة: '+q.o[q.a]+' — '+q.e);
   G('chNext').style.display='block';
-  G('chNext').textContent=(chal.i===chal.qs.length-1)?'النتيجة النهائية':('دور '+(chal.turn?chal.a:chal.b));
+  G('chNext').textContent=((chal.i===chal.qs.length-1)?'النتيجة النهائية':('دور '+(chal.turn?chal.a:chal.b)))+' (تلقائي)';
+  scheduleAutoNext(chalAdvance);
 }
 function chalEnd(){
   var who=[{t:chal.a,color:GCOLORS[0]},{t:chal.b,color:GCOLORS[3]}];
@@ -2526,13 +2535,11 @@ G('btnBoard').addEventListener('click',function(){ if(window.ac) ac(); showBoard
 G('chalSetupBack').addEventListener('click',function(){ show('scMenu'); });
 G('chalSetupHome').addEventListener('click',function(){ show('scMenu'); refreshLast(); });
 G('chalGo').addEventListener('click',function(){ if(window.ac) ac(); chalStart(); });
-G('chBack').addEventListener('click',function(){ chalTimer.stop(); show('scMenu'); });
-G('chNext').addEventListener('click',function(){
-  chal.i++; chal.turn=1-chal.turn;
-  if(chal.i>=chal.qs.length) chalEnd(); else chalRender();
-});
-G('resBack').addEventListener('click',function(){ chalTimer.stop(); show('scMenu'); refreshLast(); });
-G('resHome').addEventListener('click',function(){ chalTimer.stop(); show('scMenu'); refreshLast(); });
+G('chBack').addEventListener('click',function(){ clearAutoNext(); chalTimer.stop(); show('scMenu'); });
+function chalAdvance(){ clearAutoNext(); chal.i++; chal.turn=1-chal.turn; if(chal.i>=chal.qs.length) chalEnd(); else chalRender(); }
+G('chNext').addEventListener('click',chalAdvance);
+G('resBack').addEventListener('click',function(){ clearAutoNext(); chalTimer.stop(); show('scMenu'); refreshLast(); });
+G('resHome').addEventListener('click',function(){ clearAutoNext(); chalTimer.stop(); show('scMenu'); refreshLast(); });
 G('resAgain').addEventListener('click',function(){ chalTimer.stop(); if(lastGame&&lastGame.again) lastGame.again(); });
 G('resBoard').addEventListener('click',function(){ showBoard(); });
 G('resSave').addEventListener('click',function(){
