@@ -34,11 +34,31 @@
   .mode .mt{font-size:14.5px;font-weight:700;margin-bottom:2px}
   .mode .md{font-size:12px;color:#9aa4ba;line-height:1.55}
   .note{font-size:11.5px;color:#7f889c;line-height:1.6;margin-top:9px}
+  .gline{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .gline input{flex:1 1 40%;min-width:120px;background:#161c29;color:#e8edf5;border:1px solid #2b3346;border-radius:10px;padding:10px;font-family:inherit;font-size:13px}
+  .glist{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto}
+  .gitem{display:flex;align-items:center;gap:8px;background:#1a2030;border:1px solid #2b3346;border-radius:9px;padding:7px 9px;font-size:12.5px}
+  .gitem .en{color:#9aa4ba;direction:ltr;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+  .gitem .ar{color:#eef1f6;flex:1 1 auto;text-align:left}
+  .gitem button{background:transparent;border:0;color:#ff8f8f;font-size:15px;cursor:pointer;padding:0 4px}
+  .qstrip{background:#1a2030;border:1px solid #2b3346;border-radius:12px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;color:#c8d0de}
+  .qlist{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+  .qitem{display:flex;align-items:center;gap:8px;font-size:12px}
+  .qitem .qn{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9aa4ba}
+  .qitem .qs{flex:0 0 auto;font-weight:700}
+  .qitem.done .qs{color:#1b9c7c}
+  .qitem.run .qs{color:#f0c674}
+  .qitem.err .qs{color:#ff9a9a}
+  .qitem button{background:#2a3346;border:0;color:#e8edf5;border-radius:7px;padding:5px 9px;font-size:11.5px;font-family:inherit}
+  .side{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .subname{font-size:12px;color:#1b9c7c;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trow .ta[contenteditable="true"]{outline:1px dashed #1b9c7c;border-radius:6px;padding:2px 4px}
+  .trow.edited .tt::after{content:" ✎";color:#1b9c7c}
   .warn{font-size:12px;color:#f0c674;background:#2a2413;border:1px solid #4a3f1c;border-radius:10px;padding:8px 10px;margin-top:9px;line-height:1.6}
   .player{position:relative;background:#000;border-radius:14px;overflow:hidden;margin-bottom:10px;line-height:0}
   .player video{width:100%;max-height:44vh;background:#000;display:block}
   .subs{position:absolute;left:0;right:0;bottom:58px;padding:0 10px;text-align:center;pointer-events:none;line-height:1.45}
-  .subs .ar{display:inline-block;direction:rtl;background:rgba(0,0,0,.66);color:#fff;padding:4px 9px;border-radius:8px;
+  .subs .ar{display:inline-block;max-height:34vh;overflow:hidden;direction:rtl;background:rgba(0,0,0,.66);color:#fff;padding:4px 9px;border-radius:8px;
     font-weight:600;text-shadow:0 1px 2px #000;max-width:100%}
   .subs .orig{display:block;margin-top:3px;font-size:.72em;color:#d7dee9;direction:ltr;font-weight:400;opacity:.9}
   .subs .orig span{background:rgba(0,0,0,.55);padding:1px 6px;border-radius:6px;display:inline-block}
@@ -99,7 +119,12 @@
         <div class="t1">اضغط لاختيار فيديو من جهازك</div>
         <div class="t2">أو اسحب الملف وأفلته هنا<br>MP4 · MKV · AVI · MOV · WEBM · FLV · WMV · أي صيغة أخرى</div>
       </button>
-      <input type="file" id="file" accept="video/*,audio/*,.mkv,.avi,.mov,.flv,.wmv,.mpg,.mpeg,.ts,.m4v,.3gp,.ogv,.webm,.mp4" class="hidden">
+      <input type="file" id="file" multiple accept="video/*,audio/*,.mkv,.avi,.mov,.flv,.wmv,.mpg,.mpeg,.ts,.m4v,.3gp,.ogv,.webm,.mp4" class="hidden">
+      <div class="side">
+        <button class="btn ghost" id="subBtn" type="button" style="flex:1 1 auto">📄 عندي ترجمة إنجليزية جاهزة (SRT / VTT)</button>
+        <span id="subName" class="subname"></span>
+      </div>
+      <input type="file" id="subfile" accept=".srt,.vtt,text/vtt,application/x-subrip" class="hidden">
     </div>
 
     <div class="card">
@@ -116,18 +141,35 @@
           <span class="dot"></span>
           <span>
             <span class="mt">أسرع (للموبايل)</span>
-            <span class="md">ويسبر بيس + ترجمة عبر الإنجليزية. أسرع وأخف.<br>تنزيل أول مرة ≈ ١٨٠ ميجا</span>
+            <span class="md">نفس دقة التفريغ، وترجمة أخف عبر الإنجليزية بدون تحميل الموديل الكبير.<br>تنزيل أول مرة ≈ ٣٥٠ ميجا</span>
           </span>
         </button>
       </div>
       <div id="netWarn" class="warn hidden"></div>
       <div class="note">التفريغ الآلي قد يخطئ في كلمة أو جملة، خاصة مع الضوضاء أو اللهجات — راجع النص قبل الاعتماد عليه.</div>
+      <details class="trans" id="glossBox" style="margin-top:12px">
+        <summary>🧪 قاموس مصطلحات الكيمياء (اختياري) ▾</summary>
+        <div style="padding:10px 12px 14px">
+          <div class="gline">
+            <input type="text" id="gEn" placeholder="English term" dir="ltr">
+            <input type="text" id="gAr" placeholder="المصطلح العربي" dir="rtl">
+            <button class="btn primary" id="gAdd" type="button" style="min-height:42px;padding:8px 12px">أضف</button>
+          </div>
+          <div id="gList" class="glist"></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn ghost" id="gSeed" type="button" style="flex:1 1 auto;font-size:12.5px">أضف مصطلحات شائعة</button>
+            <button class="btn ghost" id="gClear" type="button" style="flex:1 1 auto;font-size:12.5px">مسح الكل</button>
+          </div>
+          <div class="note">المصطلح الإنجليزي يتحول للمصطلح العربي في كل فيديو بعد كده، والمصطلحات محفوظة على جهازك.</div>
+        </div>
+      </details>
       <div class="note">كل شيء يجري داخل الصفحة — لا سيرفر ولا مفاتيح. الموديلات تُنزَّل مرة واحدة وتُحفظ، فبعدها تشتغل بدون إنترنت.</div>
     </div>
   </section>
 
   <!-- شاشة العمل -->
   <section id="work" class="hidden">
+    <div class="qstrip hidden" id="qstrip"><span id="qinfo"></span><div id="qlist" class="qlist"></div></div>
     <div class="player" id="playerWrap">
       <video id="video" controls playsinline preload="metadata"></video>
       <button class="fsbtn" id="fsBtn" type="button" title="ملء الشاشة">⛶</button>
@@ -163,6 +205,8 @@
         <div class="row grow">
           <button class="btn primary" id="srtBtn" type="button">⬇ تنزيل SRT</button>
           <button class="btn" id="vttBtn" type="button">⬇ تنزيل VTT</button>
+          <button class="btn" id="mp4Btn" type="button">🎞 تصدير الفيديو بالترجمة</button>
+          <button class="btn" id="txtBtn" type="button">📄 تصدير النص</button>
         </div>
         <div class="row grow">
           <button class="btn ghost" id="againBtn" type="button">فيديو آخر</button>
@@ -264,7 +308,7 @@ self.onmessage = async function(e){
 var $ = function(id){ return document.getElementById(id); };
 var MODELS = {
   best: { asr:'Xenova/whisper-small', mt:'Xenova/nllb-200-distilled-600M', task:'transcribe', direct:true },
-  fast: { asr:'Xenova/whisper-base', mt:'Xenova/opus-mt-en-ar', task:'translate', direct:false }
+  fast: { asr:'Xenova/whisper-small', mt:'Xenova/opus-mt-en-ar', task:'transcribe', direct:false }
 };
 var LANGS = [
   ['auto','تلقائي'],['en','إنجليزي'],['ar','عربي'],['fr','فرنسي'],['es','إسباني'],['de','ألماني'],['it','إيطالي'],
@@ -290,8 +334,9 @@ var STOP = {
 };
 
 var state = {
-  file:null, url:null, audio:null, duration:0, mode:'best', lang:'auto', detected:'en',
+  file:null, subFile:null, url:null, audio:null, duration:0, mode:'best', lang:'auto', detected:'en',
   cues:[], raw:[], offset:0, fontSize:22, showOrig:true, worker:null, busy:false,
+  queue:[], qBusy:false, currentItem:null, onDone:null, glossary:[], recording:false,
   stage:'', pct:0, segTotal:0, segDone:0, phase:'', convertUrl:null, local:null, mtDone:0
 };
 
@@ -361,6 +406,47 @@ async function ffRun(args, inName, inBytes, outName){
 }
 function extOf(name){ var m=/\.([a-z0-9]+)$/i.exec(name||''); return m? m[1].toLowerCase() : 'bin'; }
 
+/* ---------- existing subtitles ---------- */
+function parseSubs(text){
+  var t = String(text||'').replace(/\r/g,'');
+  if(/^WEBVTT/.test(t)) t = t.replace(/^WEBVTT[^\n]*\n/, '');
+  var blocks = t.split(/\n\s*\n/), out = [];
+  for(var i=0;i<blocks.length;i++){
+    var lines = blocks[i].split('\n').filter(function(x){ return x.trim() !== ''; });
+    if(!lines.length) continue;
+    var tl = -1;
+    for(var j=0;j<lines.length;j++){ if(lines[j].indexOf('-->') >= 0){ tl = j; break; } }
+    if(tl < 0) continue;
+    var m = lines[tl].match(/(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}|\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}|\d{1,2}:\d{2}[.,]\d{1,3})/);
+    if(!m) continue;
+    function secs(v){
+      var p = v.replace(',', '.').split(':').map(parseFloat);
+      return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1];
+    }
+    var body = lines.slice(tl+1).join(' ').replace(/<[^>]+>/g,'').replace(/\{[^}]*\}/g,'').replace(/\s+/g,' ').trim();
+    if(!body) continue;
+    out.push({ start: secs(m[1]), end: secs(m[2]), en: body, ar: '' });
+  }
+  return out;
+}
+function readEmbeddedTracks(video){
+  try{
+    var tracks = video.textTracks, out = [];
+    for(var i=0;i<tracks.length;i++){
+      var tr = tracks[i];
+      try { if(tr.mode === 'disabled') tr.mode = 'hidden'; } catch(e){}
+      var cues = tr.cues;
+      if(!cues) continue;
+      for(var j=0;j<cues.length;j++){
+        var c = cues[j];
+        var txt = String(c.text||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+        if(txt) out.push({ start: c.startTime, end: c.endTime, en: txt, ar: '' });
+      }
+    }
+    return out.length ? out : null;
+  }catch(e){ return null; }
+}
+
 /* ---------- cue building ---------- */
 function splitText(text, maxLen){
   maxLen = maxLen || 220;
@@ -382,11 +468,22 @@ function splitText(text, maxLen){
   }
   return out;
 }
+function cleanText(t){
+  t = String(t||'').replace(/\s+/g,' ').trim();
+  if(!t) return '';
+  t = t.replace(/(\S+)(?:\s+\1){3,}/g, '$1');
+  t = t.replace(/(\S+(?:\s+\S+){0,4}?)(?:\s+\1){2,}/g, '$1');
+  if(t.length > 400){
+    var cut = t.slice(0,400), m = cut.match(/^[\s\S]*[.!?…؟]/);
+    t = (m ? m[0] : cut).trim();
+  }
+  return t;
+}
 function buildCues(chunks, duration){
   var cues = [], prevEnd = 0;
   for(var i=0;i<chunks.length;i++){
     var c = chunks[i];
-    var text = (c.text||'').replace(/\s+/g,' ').trim();
+    var text = cleanText(c.text);
     if(!text) continue;
     var st = Math.max(0, c.start==null? prevEnd : c.start);
     var en = (c.end==null)? null : c.end;
@@ -450,6 +547,55 @@ function detectLang(text){
     if(score > bestScore){ bestScore = score; best = code; }
   });
   return bestScore > 0.15 ? best : 'en';
+}
+
+/* ---------- glossary ---------- */
+var GKEY = 'hub_video_glossary_v1';
+var SEED = [
+  ['covalent bond','رابطة تساهمية'],['ionic bond','رابطة أيونية'],['oxidation','أكسدة'],
+  ['reduction','اختزال'],['mole','مول'],['solution','محلول'],['precipitate','راسب'],
+  ['acid','حمض'],['base','قاعدة'],['salt','ملح'],['electronegativity','الكهروسلبية']
+];
+function loadGlossary(){
+  try{ state.glossary = JSON.parse(localStorage.getItem(GKEY) || '[]'); }catch(e){ state.glossary = []; }
+  if(!Array.isArray(state.glossary)) state.glossary = [];
+}
+function saveGlossary(){ try{ localStorage.setItem(GKEY, JSON.stringify(state.glossary)); }catch(e){} }
+function renderGlossary(){
+  var box = $('gList');
+  if(!state.glossary.length){ box.innerHTML = '<div class="note" style="margin:0">ما فيش مصطلحات بعد.</div>'; return; }
+  var h = '';
+  for(var i=0;i<state.glossary.length;i++){
+    h += '<div class="gitem" data-i="'+i+'"><span class="en">'+esc(state.glossary[i].en)+'</span>' +
+         '<span class="ar">'+esc(state.glossary[i].ar)+'</span>' +
+         '<button type="button" data-del="'+i+'" aria-label="حذف">✕</button></div>';
+  }
+  box.innerHTML = h;
+}
+function escapeRe(t){ return String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function protectTerms(text){
+  var maps = [];
+  var g = state.glossary || [];
+  for(var i=0;i<g.length;i++){
+    var en = (g[i].en||'').trim(); if(!en) continue;
+    var re = new RegExp('(^|[^A-Za-z])(' + escapeRe(en) + ')(?=[^A-Za-z]|$)', 'gi');
+    var tok = 'QZX' + (i+1) + 'XZQ';
+    if(re.test(text)){ text = text.replace(re, function(m,p1){ return p1 + tok; }); maps.push([tok, g[i].ar]); }
+  }
+  return { text: text, maps: maps };
+}
+function restoreTerms(ar, maps){
+  if(!maps || !maps.length) return ar;
+  for(var i=0;i<maps.length;i++){
+    var re = new RegExp(maps[i][0], 'g');
+    ar = ar.replace(re, maps[i][1]);
+  }
+  // if the model dropped the token, fall back to the plain English term
+  for(var j=0;j<maps.length;j++){
+    var src = (state.glossary[j] && state.glossary[j].en) || '';
+    if(src && maps[j][0] !== src) ar = ar.replace(new RegExp(escapeRe(src),'gi'), maps[j][1]);
+  }
+  return ar;
 }
 
 /* ---------- export ---------- */
@@ -546,9 +692,56 @@ async function getAudio(file){
   return await decodeAudio(ab);
 }
 
+/* ---------- queue ---------- */
+function qRender(){
+  var strip = $('qstrip'), list = $('qlist');
+  if(!state.queue.length){ strip.classList.add('hidden'); return; }
+  strip.classList.remove('hidden');
+  var done = state.queue.filter(function(x){ return x.status === 'done'; }).length;
+  $('qinfo').textContent = 'الطابور: ' + done + ' من ' + state.queue.length + ' جاهز';
+  var h = '';
+  for(var i=0;i<state.queue.length;i++){
+    var it = state.queue[i];
+    var label = it.status === 'done' ? '✓ جاهز' : it.status === 'run' ? '… جاري' : it.status === 'err' ? 'خطأ' : 'بانتظار';
+    h += '<div class="qitem '+it.status+'"><span class="qn">'+(i+1)+'. '+esc(it.name)+'</span>' +
+         '<span class="qs">'+label+'</span>' +
+         (it.status === 'done' ? '<button type="button" data-dl="'+i+'">⬇ SRT</button>' : '') + '</div>';
+  }
+  if(done > 1) h += '<div style="margin-top:6px"><button type="button" data-dlall="1" style="background:#12836f">⬇ تنزيل كل ملفات SRT</button></div>';
+  list.innerHTML = h;
+}
+function qDownload(i){
+  var it = state.queue[i]; if(!it || !it.cues || !it.cues.length) return;
+  var saved = state.cues; state.cues = it.cues;
+  var text = toSRT();
+  state.cues = saved;
+  download(baseName(it.name) + '.ar.srt', text, 'text/plain;charset=utf-8');
+}
+async function qRun(){
+  if(state.qBusy) return;
+  state.qBusy = true;
+  for(var i=0;i<state.queue.length;i++){
+    var it = state.queue[i];
+    if(it.status !== 'wait') continue;
+    it.status = 'run'; qRender();
+    await new Promise(function(res){
+      state.onDone = res;
+      startWithFile(it.file).catch(function(e){ it.err = String(e && e.message || e); res(); });
+    });
+    it.status = (it.cues && it.cues.length) ? 'done' : 'err';
+    qRender();
+  }
+  state.qBusy = false;
+  setStage('خلص الطابور');
+}
+function endCurrent(){
+  if(state.onDone){ var cb = state.onDone; state.onDone = null; cb(); }
+}
+
 /* ---------- main pipeline ---------- */
 async function startWithFile(file){
   if(!file) return;
+  state.currentItem = state.queue.filter(function(x){ return x.status === 'run'; })[0] || null;
   state.file = file; state.cues = []; state.raw = []; state.offset = 0; state.mtDone = 0;
   $('pick').classList.add('hidden'); $('work').classList.remove('hidden');
   $('transBox').classList.add('hidden'); $('langRow').classList.add('hidden');
@@ -569,7 +762,7 @@ async function startWithFile(file){
       await waitMeta(video, conv);
     } catch(e2){
       toast('تعذر فتح الفيديو في المتصفح: هذه الصيغة تحتاج تحويل، وتعذر تشغيل المحوّل هنا. حوّل الملف إلى MP4 ثم أعد المحاولة.', true);
-      return;
+      endCurrent(); return;
     }
   }
   state.duration = video.duration || 0;
@@ -577,10 +770,21 @@ async function startWithFile(file){
   setPct(8); setStage('استخراج الصوت…');
   var audio;
   try { audio = await getAudio(file); }
-  catch(e){ toast('تعذر استخراج الصوت من هذا الملف. جرّب تحويله إلى MP4 أولاً.', true); return; }
+  catch(e){ toast('تعذر استخراج الصوت من هذا الملف. جرّب تحويله إلى MP4 أولاً.', true); endCurrent(); return; }
   state.audio = audio;
 
   setPct(15);
+  var existing = null;
+  if(state.subFile){
+    try { existing = parseSubs(await state.subFile.text()); } catch(e){ existing = null; }
+  }
+  if(!existing || !existing.length) existing = readEmbeddedTracks(video);
+  if(existing && existing.length){
+    setStage('قراءة الترجمة الإنجليزية الموجودة…');
+    state.detected = 'en';
+    afterASR(existing.map(function(c){ return { start:c.start, end:c.end, text:c.en }; }), true);
+    return;
+  }
   await runASR();
 }
 
@@ -617,11 +821,11 @@ async function runASR(){
   state.audio = null;
 }
 
-function afterASR(chunks){
+function afterASR(chunks, fromExisting){
   state.raw = chunks;
   state.cues = buildCues(chunks, state.duration);
   var full = chunks.map(function(c){ return c.text; }).join(' ');
-  var det = (state.lang === 'auto') ? detectLang(full) : state.lang;
+  var det = fromExisting ? 'en' : ((state.lang === 'auto') ? detectLang(full) : state.lang);
   state.detected = det;
   buildLangSelect(det);
   $('langRow').classList.remove('hidden');
@@ -640,7 +844,12 @@ function runMT(){
   var M = MODELS[state.mode];
   var w = state.worker;
   if(!w) w = newWorker();
-  var items = state.cues.map(function(c){ return c.en; });
+  var maps = [];
+  var items = state.cues.map(function(c){
+    var p = protectTerms(c.en);
+    maps.push(p.maps);
+    return p.text;
+  });
   if(!items.length){ finishUp(); return; }
   setStage('تحميل نموذج الترجمة…'); setPct(58);
   var w2 = newWorker();
@@ -652,13 +861,13 @@ function runMT(){
       setStage('تنزيل نموذج الترجمة… ' + m.pct + '%');
     }
     else if(m.type === 'mt-item'){
-      if(state.cues[m.i]) state.cues[m.i].ar = m.text;
+      if(state.cues[m.i]) state.cues[m.i].ar = restoreTerms(m.text, maps[m.i]);
       state.mtDone = m.i + 1;
       setPct(66 + 32 * (state.mtDone / m.total));
       renderList();
     }
     else if(m.type === 'mt-done'){
-      for(var i=0;i<m.items.length;i++){ if(state.cues[i]) state.cues[i].ar = m.items[i]; }
+      for(var i=0;i<m.items.length;i++){ if(state.cues[i]) state.cues[i].ar = restoreTerms(m.items[i], maps[i]); }
       finishUp();
     }
     else if(m.type === 'error'){ toast('تعذر الترجمة: ' + m.msg, true); }
@@ -672,7 +881,118 @@ function finishUp(){
   $('srtBtn').disabled = false; $('vttBtn').disabled = false;
   $('transBox').classList.remove('hidden');
   renderList();
+  if(state.currentItem){
+    state.currentItem.cues = state.cues.slice();
+    state.currentItem.status = 'done';
+    qRender();
+  }
   $('video').play().catch(function(){});
+  endCurrent();
+}
+
+/* ---------- burn subtitles into a video ---------- */
+function wrapCanvas(ctx, text, maxW){
+  var words = String(text||'').split(' '), lines = [], cur = '';
+  for(var i=0;i<words.length;i++){
+    var t = cur ? cur + ' ' + words[i] : words[i];
+    if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = words[i]; }
+    else cur = t;
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+function drawSubsOnCanvas(ctx, W, H, cue){
+  if(!cue) return;
+  var size = Math.round(H * 0.042);
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.font = 'bold ' + size + 'px "Segoe UI", Tahoma, "Noto Kufi Arabic", Arial, sans-serif';
+  var lines = wrapCanvas(ctx, cue.ar || '', W * 0.88);
+  var orig = (state.showOrig && cue.en) ? wrapCanvas(ctx, cue.en, W * 0.88) : [];
+  var lineH = size * 1.32;
+  var origH = orig.length ? Math.round(size*0.62*1.3) : 0;
+  var boxH = lines.length * lineH + (orig.length ? orig.length * origH + 8 : 0) + size * 0.85;
+  var y0 = H - Math.round(H * 0.075) - boxH;
+  ctx.fillStyle = 'rgba(0,0,0,0.62)';
+  var pad = size * 0.45;
+  ctx.fillRect(W*0.03, y0, W*0.94, boxH);
+  var y = y0 + size * 0.95;
+  ctx.fillStyle = '#ffffff';
+  for(var i=0;i<lines.length;i++){ ctx.fillText(lines[i], W/2, y + lineH*i); }
+  if(orig.length){
+    ctx.direction = 'ltr';
+    ctx.font = Math.round(size*0.62) + 'px "Segoe UI", Tahoma, Arial, sans-serif';
+    ctx.fillStyle = '#d8dfe9';
+    var oy = y + lineH*(lines.length-1) + origH + 4;
+    for(var j=0;j<orig.length;j++){ ctx.fillText(orig[j], W/2, oy + origH*j); }
+  }
+  ctx.direction = 'ltr';
+}
+async function exportVideo(){
+  var v = $('video');
+  if(!state.cues.length){ toast('ما فيش ترجمة للتصدير بعد', true); return; }
+  if(!window.MediaRecorder){ toast('متصفحك ما يدعم تصدير الفيديو', true); return; }
+  if(state.recording) return;
+  state.recording = true;
+  var btn = $('mp4Btn'); btn.disabled = true;
+  $('statusCard').classList.remove('hidden');
+  var W = v.videoWidth || 1280, H = v.videoHeight || 720;
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+  var stream = cv.captureStream(30);
+  try{
+    if(!state.actx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      state.actx = new AC();
+      state.srcNode = state.actx.createMediaElementSource(v);
+      state.destNode = state.actx.createMediaStreamDestination();
+      state.srcNode.connect(state.destNode);
+      state.srcNode.connect(state.actx.destination);
+    }
+    if(state.actx.state === 'suspended') await state.actx.resume();
+    var at = state.destNode.stream.getAudioTracks()[0];
+    if(at) stream.addTrack(at);
+  }catch(e){}
+  var mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  var mime = '';
+  for(var i=0;i<mimes.length;i++){ if(MediaRecorder.isTypeSupported(mimes[i])){ mime = mimes[i]; break; } }
+  var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : undefined);
+  var chunks = [];
+  rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+  var stopped = new Promise(function(res){ rec.onstop = res; });
+  var prevTime = v.currentTime, wasMuted = v.muted;
+  v.pause(); v.currentTime = 0; v.muted = false;
+  setPct(0); setStage('تصدير الفيديو… اترك الصفحة مفتوحة');
+  rec.start(1000);
+  await new Promise(function(res){ setTimeout(res, 120); });
+  try { await v.play(); } catch(e){}
+  var drawing = true;
+  (function draw(){
+    if(!drawing) return;
+    ctx.drawImage(v, 0, 0, W, H);
+    var idx = cueIndexAt(v.currentTime);
+    if(idx >= 0) drawSubsOnCanvas(ctx, W, H, state.cues[idx]);
+    setPct(v.duration ? Math.min(99, (v.currentTime / v.duration) * 100) : 0);
+    requestAnimationFrame(draw);
+  })();
+  await new Promise(function(res){ v.onended = res; });
+  drawing = false;
+  await new Promise(function(res){ setTimeout(res, 400); });
+  rec.stop();
+  await stopped;
+  v.muted = wasMuted;
+  var ext = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+  var blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = baseName(state.file && state.file.name) + '.ar.' + ext;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  v.currentTime = Math.min(prevTime, v.duration || 0);
+  state.recording = false; btn.disabled = false;
+  setPct(100); setStage('تم تصدير الفيديو');
+  setTimeout(function(){ $('statusCard').classList.add('hidden'); }, 1500);
 }
 
 /* ---------- rendering ---------- */
@@ -711,8 +1031,8 @@ function renderList(){
   var box = $('tlist'), html = '';
   for(var i=0;i<state.cues.length;i++){
     var c = state.cues[i];
-    html += '<div class="trow" data-i="'+i+'"><div class="tt">'+fmtSrt(c.start)+'</div>' +
-            '<div class="ta">'+ (c.ar ? esc(c.ar) : '<span style="color:#5b6478">…</span>') +'</div>' +
+    html += '<div class="trow'+(c.edited?' edited':'')+'" data-i="'+i+'"><div class="tt">'+fmtSrt(c.start)+'</div>' +
+            '<div class="ta" contenteditable="true" spellcheck="false">'+ (c.ar ? esc(c.ar) : '<span style="color:#5b6478">…</span>') +'</div>' +
             (state.showOrig && c.en ? '<div class="te">'+esc(c.en)+'</div>' : '') + '</div>';
   }
   box.innerHTML = html;
@@ -746,7 +1066,20 @@ function loadSettings(){
 
 /* ---------- events ---------- */
 $('drop').addEventListener('click', function(){ $('file').click(); });
-$('file').addEventListener('change', function(e){ if(e.target.files[0]) startWithFile(e.target.files[0]); });
+$('file').addEventListener('change', function(e){
+  var files = Array.prototype.slice.call(e.target.files || []);
+  if(!files.length) return;
+  if(files.length === 1){ state.queue = []; qRender(); startWithFile(files[0]); return; }
+  state.queue = files.map(function(f){ return { file:f, name:f.name, status:'wait', cues:[] }; });
+  qRender(); qRun();
+});
+$('subBtn').addEventListener('click', function(e){ e.stopPropagation(); $('subfile').click(); });
+$('subfile').addEventListener('change', function(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  state.subFile = f;
+  $('subName').textContent = '✓ ' + f.name;
+});
 ['dragenter','dragover'].forEach(function(ev){
   $('drop').addEventListener(ev, function(e){ e.preventDefault(); $('drop').classList.add('over'); });
 });
@@ -754,8 +1087,22 @@ $('file').addEventListener('change', function(e){ if(e.target.files[0]) startWit
   $('drop').addEventListener(ev, function(e){ e.preventDefault(); $('drop').classList.remove('over'); });
 });
 $('drop').addEventListener('drop', function(e){
-  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-  if(f) startWithFile(f);
+  var files = e.dataTransfer && e.dataTransfer.files;
+  if(!files || !files.length) return;
+  var vid = null, sub = null;
+  for(var i=0;i<files.length;i++){
+    var f = files[i], n = (f.name||'').toLowerCase();
+    if(/\.(srt|vtt)$/.test(n)) sub = f;
+    else if(!vid) vid = f;
+  }
+  if(sub){ state.subFile = sub; $('subName').textContent = '✓ ' + sub.name; }
+  var vids = [];
+  for(var k=0;k<files.length;k++){ if(!/\.(srt|vtt)$/i.test(files[k].name||'')) vids.push(files[k]); }
+  if(vids.length > 1){
+    state.queue = vids.map(function(f){ return { file:f, name:f.name, status:'wait', cues:[] }; });
+    qRender(); qRun(); return;
+  }
+  if(vid) startWithFile(vid);
 });
 [].forEach.call(document.querySelectorAll('.mode'), function(b){
   b.addEventListener('click', function(){
@@ -773,6 +1120,20 @@ $('offDn1').addEventListener('click', function(){ bump(-0.1); });
 $('offDn2').addEventListener('click', function(){ bump(-0.5); });
 $('resetOff').addEventListener('click', function(){ state.offset = 0; updateOffsetLabel(); });
 $('showOrig').addEventListener('change', function(e){ state.showOrig = e.target.checked; renderList(); saveSettings(); lastIdx = -2; paintSubs(); });
+$('txtBtn').addEventListener('click', function(){
+  if(!state.cues.length) return;
+  var lines = ['ملف: ' + ((state.file && state.file.name) || '') , ''];
+  for(var i=0;i<state.cues.length;i++){
+    var c = state.cues[i];
+    var st = Math.max(0, c.start + state.offset), en = Math.max(0, c.end + state.offset);
+    lines.push('[' + fmtSrt(st) + ' → ' + fmtSrt(en) + ']');
+    if(c.ar) lines.push(c.ar);
+    if(state.showOrig && c.en) lines.push(c.en);
+    lines.push('');
+  }
+  download(baseName(state.file && state.file.name) + '.ar.txt', lines.join('\n'), 'text/plain;charset=utf-8');
+});
+$('mp4Btn').addEventListener('click', exportVideo);
 $('srtBtn').addEventListener('click', function(){ download(baseName(state.file && state.file.name)+'.ar.srt', toSRT(), 'text/plain;charset=utf-8'); });
 $('vttBtn').addEventListener('click', function(){ download(baseName(state.file && state.file.name)+'.ar.vtt', toVTT(), 'text/vtt;charset=utf-8'); });
 $('cancelBtn').addEventListener('click', function(){
@@ -792,7 +1153,33 @@ $('retransBtn').addEventListener('click', function(){
   for(var i=0;i<state.cues.length;i++) state.cues[i].ar = '';
   renderList(); runMT();
 });
+$('qlist').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button') : null;
+  if(!b) return;
+  if(b.getAttribute('data-dl') != null){ qDownload(parseInt(b.getAttribute('data-dl'),10)); return; }
+  if(b.getAttribute('data-dlall')){
+    var i = 0;
+    (function next(){
+      if(i >= state.queue.length) return;
+      if(state.queue[i].status === 'done'){ qDownload(i); i++; setTimeout(next, 700); }
+      else { i++; next(); }
+    })();
+  }
+});
+
+$('tlist').addEventListener('input', function(e){
+  var cell = e.target.closest ? e.target.closest('.ta') : null;
+  if(!cell) return;
+  var row = cell.closest('.trow');
+  var i = parseInt(row.getAttribute('data-i'), 10);
+  var c = state.cues[i]; if(!c) return;
+  c.ar = cell.textContent.trim();
+  c.edited = true;
+  row.classList.add('edited');
+  lastIdx = -2;
+});
 $('tlist').addEventListener('click', function(e){
+  if(e.target.closest && e.target.closest('.ta')) return;
   var row = e.target.closest ? e.target.closest('.trow') : null;
   if(!row) return;
   var i = parseInt(row.getAttribute('data-i'), 10);
@@ -822,6 +1209,31 @@ window.addEventListener('resize', paintSubs);
   }catch(e){}
 })();
 
+loadGlossary();
+renderGlossary();
+$('gAdd').addEventListener('click', function(){
+  var en = $('gEn').value.trim(), ar = $('gAr').value.trim();
+  if(!en || !ar) return;
+  state.glossary.push({ en:en, ar:ar });
+  $('gEn').value = ''; $('gAr').value = '';
+  saveGlossary(); renderGlossary();
+});
+$('gSeed').addEventListener('click', function(){
+  for(var i=0;i<SEED.length;i++){
+    var has = state.glossary.some(function(x){ return x.en.toLowerCase() === SEED[i][0]; });
+    if(!has) state.glossary.push({ en: SEED[i][0], ar: SEED[i][1] });
+  }
+  saveGlossary(); renderGlossary();
+});
+$('gClear').addEventListener('click', function(){
+  state.glossary = []; saveGlossary(); renderGlossary();
+});
+$('gList').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button[data-del]') : null;
+  if(!b) return;
+  state.glossary.splice(parseInt(b.getAttribute('data-del'),10), 1);
+  saveGlossary(); renderGlossary();
+});
 loadSettings();
 updateOffsetLabel();
 startLoop();
