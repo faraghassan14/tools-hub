@@ -29,12 +29,15 @@ jobs:
           p.write_text(h, encoding='utf-8')
           print('updated')
           PY
-      - name: Commit index.html
+      - name: Remove duplicate index uploads
         run: |
           git config user.name "faraghassan14"
           git config user.email "faraghassan14@gmail.com"
           git add index.html
+          for f in "index (1).html" "index (2).html" "index (3).html"; do
+            if [ -f "$f" ]; then git rm -q -- "$f"; fi
+          done
           if git diff --cached --quiet; then echo "nothing to commit"; else
-            git commit -m "embed subtitle tool from subtitles.html"
+            git commit -m "embed subtitle tool + remove duplicate uploads"
             git push
           fi
