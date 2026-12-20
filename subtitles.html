@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#141824">
+<title>ترجمة الفيديو عربية</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;background:#141824;color:#eef1f6;
+    min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+  header{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:linear-gradient(135deg,#0e5f56 0%,#12836f 55%,#1b9c7c 100%);
+    border-radius:0 0 22px 22px;box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center}
+  header .logo{width:44px;height:44px;margin:0 auto 6px;border-radius:17px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:26px}
+  header h1{font-size:19px;font-weight:700}
+  header p{margin-top:4px;font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.5}
+  main{flex:1 1 auto;padding:14px 12px 20px;max-width:760px;width:100%;margin:0 auto}
+  .card{background:#1e2433;border:1px solid #2b3346;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+  .lbl{font-size:12.5px;color:#8b93a7;font-weight:600;margin-bottom:8px}
+  #drop{border:2px dashed #3a465f;border-radius:16px;background:#1a2030;padding:26px 14px;text-align:center;cursor:pointer;
+    transition:background .15s,border-color .15s;display:block;width:100%;color:inherit;font-family:inherit}
+  #drop:active,#drop.over{background:#20293c;border-color:#1b9c7c}
+  #drop .big{font-size:34px;margin-bottom:8px}
+  #drop .t1{font-size:15.5px;font-weight:700;margin-bottom:4px}
+  #drop .t2{font-size:12.5px;color:#98a2b8;line-height:1.6}
+  .modes{display:grid;gap:9px}
+  .mode{display:flex;align-items:flex-start;gap:10px;background:#1a2030;border:1px solid #2b3346;border-radius:13px;
+    padding:11px 12px;cursor:pointer;text-align:right;font-family:inherit;color:inherit;width:100%}
+  .mode.on{border-color:#1b9c7c;background:#16302c;box-shadow:0 0 0 1px #1b9c7c inset}
+  .mode .dot{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:2px solid #4a5670;margin-top:2px}
+  .mode.on .dot{border-color:#1b9c7c;background:radial-gradient(circle,#1b9c7c 45%,transparent 47%)}
+  .mode .mt{font-size:14.5px;font-weight:700;margin-bottom:2px}
+  .mode .md{font-size:12px;color:#9aa4ba;line-height:1.55}
+  .note{font-size:11.5px;color:#7f889c;line-height:1.6;margin-top:9px}
+  .warn{font-size:12px;color:#f0c674;background:#2a2413;border:1px solid #4a3f1c;border-radius:10px;padding:8px 10px;margin-top:9px;line-height:1.6}
+  .player{position:relative;background:#000;border-radius:14px;overflow:hidden;margin-bottom:10px;line-height:0}
+  .player video{width:100%;max-height:44vh;background:#000;display:block}
+  .subs{position:absolute;left:0;right:0;bottom:58px;padding:0 10px;text-align:center;pointer-events:none;line-height:1.45}
+  .subs .ar{display:inline-block;direction:rtl;background:rgba(0,0,0,.66);color:#fff;padding:4px 9px;border-radius:8px;
+    font-weight:600;text-shadow:0 1px 2px #000;max-width:100%}
+  .subs .orig{display:block;margin-top:3px;font-size:.72em;color:#d7dee9;direction:ltr;font-weight:400;opacity:.9}
+  .subs .orig span{background:rgba(0,0,0,.55);padding:1px 6px;border-radius:6px;display:inline-block}
+  .fsbtn{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:9px;
+    width:38px;height:38px;font-size:17px;cursor:pointer;line-height:1}
+  .status{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .status .stg{flex:1 1 auto;font-size:13px;color:#c8d0de;line-height:1.4}
+  .status .pct{font-size:13px;font-weight:700;color:#1b9c7c;min-width:42px;text-align:left}
+  .bar{height:7px;background:#2a3346;border-radius:5px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#12836f,#1b9c7c);transition:width .25s}
+  .btn{border:0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;
+    background:#2a3346;color:#e8edf5;min-height:46px;touch-action:manipulation}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(135deg,#0e5f56,#1b9c7c);color:#fff}
+  .btn.ghost{background:transparent;border:1px solid #3a465f;color:#c3ccda}
+  .btn:disabled{opacity:.45}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row.grow>*{flex:1 1 auto}
+  .ctl{display:grid;gap:10px}
+  .ctl .line{display:flex;align-items:center;gap:8px}
+  .ctl .cap{font-size:12.5px;color:#9aa4ba;min-width:78px}
+  .step{width:46px;min-height:44px;border-radius:11px;background:#2a3346;color:#e8edf5;border:0;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+  .val{flex:1 1 auto;text-align:center;font-size:13.5px;font-weight:700;color:#e8edf5;background:#161c29;border:1px solid #2b3346;
+    border-radius:10px;padding:11px 6px;font-variant-numeric:tabular-nums}
+  .chk{display:flex;align-items:center;gap:9px;font-size:13px;color:#c8d0de;cursor:pointer;padding:4px 0}
+  .chk input{width:20px;height:20px;accent-color:#1b9c7c}
+  details.trans{background:#1a2030;border:1px solid #2b3346;border-radius:13px;padding:0;overflow:hidden;margin-top:12px}
+  details.trans summary{padding:12px 14px;font-size:13.5px;font-weight:700;cursor:pointer;color:#cdd6e4;list-style:none}
+  details.trans summary::-webkit-details-marker{display:none}
+  .tlist{max-height:300px;overflow-y:auto;border-top:1px solid #2b3346}
+  .trow{padding:9px 12px;border-bottom:1px solid #232b3c;cursor:pointer;font-size:13px;line-height:1.55}
+  .trow:active{background:#232b3c}
+  .trow .tt{font-size:10.5px;color:#6f7a90;font-variant-numeric:tabular-nums;margin-bottom:2px;direction:ltr;text-align:right}
+  .trow .ta{color:#eef1f6;direction:rtl}
+  .trow .te{color:#8b93a7;font-size:11.5px;direction:ltr;text-align:left;margin-top:2px}
+  .hidden{display:none!important}
+  .langrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:#9aa4ba}
+  select{background:#161c29;color:#e8edf5;border:1px solid #2b3346;border-radius:10px;padding:9px;font-family:inherit;font-size:13px;max-width:100%}
+  .err{color:#ffb4b4;background:#2a1618;border:1px solid #55262a}
+  footer{padding:6px 14px calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;font-size:11.5px;color:#66708a;line-height:1.6}
+  @media(min-width:760px){ .player video{max-height:52vh} header h1{font-size:21px} .subs .ar{font-size:inherit} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎬</div>
+  <h1>ترجمة الفيديو عربية</h1>
+  <p>افتح فيديو بأي لغة، وتطلع الترجمة العربية متزامنة مع الصوت</p>
+</header>
+
+<main>
+  <!-- شاشة الاختيار -->
+  <section id="pick">
+    <div class="card">
+      <div class="lbl">الخطوة ١ — اختر الفيديو</div>
+      <button id="drop" type="button">
+        <div class="big">📥</div>
+        <div class="t1">اضغط لاختيار فيديو من جهازك</div>
+        <div class="t2">أو اسحب الملف وأفلته هنا<br>MP4 · MKV · AVI · MOV · WEBM · FLV · WMV · أي صيغة أخرى</div>
+      </button>
+      <input type="file" id="file" accept="video/*,audio/*,.mkv,.avi,.mov,.flv,.wmv,.mpg,.mpeg,.ts,.m4v,.3gp,.ogv,.webm,.mp4" class="hidden">
+    </div>
+
+    <div class="card">
+      <div class="lbl">الخطوة ٢ — اختر الجودة</div>
+      <div class="modes">
+        <button class="mode on" type="button" data-mode="best">
+          <span class="dot"></span>
+          <span>
+            <span class="mt">أفضل جودة</span>
+            <span class="md">ويسبر سمول للتفريغ + NLLB للترجمة المباشرة إلى العربية. أدق ترجمة.<br>تنزيل أول مرة ≈ ١.١ جيجا — يفضَّل على اللاب توب</span>
+          </span>
+        </button>
+        <button class="mode" type="button" data-mode="fast">
+          <span class="dot"></span>
+          <span>
+            <span class="mt">أسرع (للموبايل)</span>
+            <span class="md">ويسبر بيس + ترجمة عبر الإنجليزية. أسرع وأخف.<br>تنزيل أول مرة ≈ ١٨٠ ميجا</span>
+          </span>
+        </button>
+      </div>
+      <div id="netWarn" class="warn hidden"></div>
+      <div class="note">التفريغ الآلي قد يخطئ في كلمة أو جملة، خاصة مع الضوضاء أو اللهجات — راجع النص قبل الاعتماد عليه.</div>
+      <div class="note">كل شيء يجري داخل الصفحة — لا سيرفر ولا مفاتيح. الموديلات تُنزَّل مرة واحدة وتُحفظ، فبعدها تشتغل بدون إنترنت.</div>
+    </div>
+  </section>
+
+  <!-- شاشة العمل -->
+  <section id="work" class="hidden">
+    <div class="player" id="playerWrap">
+      <video id="video" controls playsinline preload="metadata"></video>
+      <button class="fsbtn" id="fsBtn" type="button" title="ملء الشاشة">⛶</button>
+      <div class="subs" id="subs"><div class="ar" id="subAr"></div><div class="orig" id="subOrig"></div></div>
+    </div>
+
+    <div class="card" id="statusCard">
+      <div class="status"><div class="stg" id="stage">جاري التحضير…</div><div class="pct" id="pct">0%</div></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="cancelBtn" type="button" style="flex:1 1 auto">إلغاء</button>
+      </div>
+    </div>
+
+    <div class="card" id="controls">
+      <div class="lbl">التحكم في الترجمة</div>
+      <div class="ctl">
+        <div class="line">
+          <span class="cap">حجم الخط</span>
+          <button class="step" id="fsDown" type="button">أ−</button>
+          <div class="val" id="fsVal" dir="ltr">22</div>
+          <button class="step" id="fsUp" type="button">أ+</button>
+        </div>
+        <div class="line">
+          <span class="cap">ضبط التوقيت</span>
+          <button class="step" id="offDn2" type="button" dir="ltr">−0.5</button>
+          <button class="step" id="offDn1" type="button" dir="ltr">−0.1</button>
+          <div class="val" id="offVal" dir="ltr">0.0s</div>
+          <button class="step" id="offUp1" type="button" dir="ltr">+0.1</button>
+          <button class="step" id="offUp2" type="button" dir="ltr">+0.5</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="showOrig" checked> إظهار النص الأصلي تحت العربي</label>
+        <div class="row grow">
+          <button class="btn primary" id="srtBtn" type="button">⬇ تنزيل SRT</button>
+          <button class="btn" id="vttBtn" type="button">⬇ تنزيل VTT</button>
+        </div>
+        <div class="row grow">
+          <button class="btn ghost" id="againBtn" type="button">فيديو آخر</button>
+          <button class="btn ghost" id="resetOff" type="button">تصفير التوقيت</button>
+        </div>
+        <div class="langrow" id="langRow">
+          <span>لغة الفيديو:</span>
+          <select id="langSel"></select>
+          <button class="btn ghost" id="retransBtn" type="button" style="min-height:38px;padding:8px 12px;font-size:12.5px">إعادة الترجمة</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="trans" id="transBox">
+      <summary>النص الكامل والترجمة ▾</summary>
+      <div class="tlist" id="tlist"></div>
+    </details>
+  </section>
+</main>
+<footer>يعمل بدون إنترنت بعد أول تنزيل للموديلات</footer>
+
+<script id="wsrc" type="text/js-worker">
+var LIB=null, ENV=null;
+function post(m){ self.postMessage(m); }
+function cfg(env, local){
+  env.useBrowserCache = true;
+  if(local){ env.localModelPath = local; env.allowRemoteModels = false; env.allowLocalModels = true; }
+  else { env.allowLocalModels = false; env.allowRemoteModels = true; }
+  try {
+    var thr = 1;
+    try { if (self.crossOriginIsolated && navigator.hardwareConcurrency) thr = Math.min(4, navigator.hardwareConcurrency); } catch(e){}
+    env.backends.onnx.wasm.numThreads = thr;
+  } catch(e){}
+  try { env.backends.onnx.logLevel = 'error'; } catch(e){}
+}
+async function lib(local){
+  if(LIB) return LIB;
+  LIB = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');
+  ENV = LIB.env;
+  cfg(ENV, local);
+  return LIB;
+}
+function dlcb(phase, total){
+  var acc = {};
+  return function(p){
+    if(p.status === 'progress' && p.total){
+      acc[p.file] = [p.loaded, p.total];
+      var L=0, T=0;
+      for(var k in acc){ L+=acc[k][0]; T+=acc[k][1]; }
+      post({type:'dl', phase:phase, file:p.file, pct: T? Math.round(L*100/T):0});
+    } else if(p.status === 'initiate'){
+      post({type:'dl', phase:phase, file:p.file, pct:0});
+    }
+  };
+}
+self.onmessage = async function(e){
+  var m = e.data;
+  try {
+    var T = await lib(m.local || null);
+    if(m.type === 'asr'){
+      post({type:'stage', msg:'تحميل نموذج التفريغ…'});
+      var asr = await T.pipeline('automatic-speech-recognition', m.model, {quantized:true, progress_callback: dlcb('asr')});
+      post({type:'stage', msg:'تفريغ الصوت…'});
+      var opts = { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true };
+      if(m.task === 'translate'){ opts.task = 'translate'; }
+      else { opts.task = 'transcribe'; if(m.language) opts.language = m.language; }
+      opts.chunk_callback = function(ch){
+        if(ch && ch.timestamp && ch.timestamp[1]) post({type:'chunk', done: ch.timestamp[1], total: m.duration||0});
+        return true;
+      };
+      var out = await asr(m.audio, opts);
+      var chunks = (out.chunks || []).map(function(c){
+        var t = c.timestamp || [0,0];
+        return { start: t[0]||0, end: (t[1]==null? null : t[1]), text: (c.text||'').trim() };
+      });
+      post({type:'asr-done', chunks: chunks, text: out.text||''});
+    } else if(m.type === 'mt'){
+      post({type:'stage', msg:'تحميل نموذج الترجمة…'});
+      var tr = await T.pipeline('translation', m.model, {quantized:true, progress_callback: dlcb('mt')});
+      post({type:'stage', msg:'ترجمة النص إلى العربية…'});
+      var res = [];
+      for(var i=0;i<m.items.length;i++){
+        var o = await tr(m.items[i], m.opts || {});
+        var txt = (o && o[0] && o[0].translation_text) ? o[0].translation_text : '';
+        res.push(txt);
+        post({type:'mt-item', i:i, total:m.items.length, text:txt});
+      }
+      post({type:'mt-done', items: res});
+    }
+  } catch(err){
+    post({type:'error', msg: String((err && err.message) || err)});
+  }
+};
+</script>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var MODELS = {
+  best: { asr:'Xenova/whisper-small', mt:'Xenova/nllb-200-distilled-600M', task:'transcribe', direct:true },
+  fast: { asr:'Xenova/whisper-base', mt:'Xenova/opus-mt-en-ar', task:'translate', direct:false }
+};
+var LANGS = [
+  ['auto','تلقائي'],['en','إنجليزي'],['ar','عربي'],['fr','فرنسي'],['es','إسباني'],['de','ألماني'],['it','إيطالي'],
+  ['pt','برتغالي'],['ru','روسي'],['tr','تركي'],['ur','أردي'],['hi','هندي'],['fa','فارسي'],['id','إندونيسي'],
+  ['bn','بنغالي'],['ta','تاميلي'],['ml','مالايالام'],['tl','فلبيني'],['nl','هولندي'],['pl','بولندي'],['uk','أوكراني'],
+  ['vi','فيتنامي'],['th','تايلاندي'],['ko','كوري'],['ja','ياباني'],['zh','صيني'],['sw','سواحيلي'],['so','صومالي'],
+  ['he','عبري'],['el','يوناني'],['sv','سويدي'],['ro','روماني'],['hu','هنغاري'],['cs','تشيكي'],['am','أمهرى'],['ha','هوسا']
+];
+var NLLB = { en:'eng_Latn', ar:'arb_Arab', fr:'fra_Latn', es:'spa_Latn', de:'deu_Latn', it:'ita_Latn', pt:'por_Latn',
+  ru:'rus_Cyrl', tr:'tur_Latn', ur:'urd_Arab', hi:'hin_Deva', fa:'pes_Arab', id:'ind_Latn', bn:'ben_Beng',
+  ta:'tam_Taml', ml:'mal_Mlym', tl:'tgl_Latn', nl:'nld_Latn', pl:'pol_Latn', uk:'ukr_Cyrl', vi:'vie_Latn',
+  th:'tha_Thai', ko:'kor_Hang', ja:'jpn_Jpan', zh:'zho_Hans', sw:'swh_Latn', so:'som_Latn', he:'heb_Hebr',
+  el:'ell_Grek', sv:'swe_Latn', ro:'ron_Latn', hu:'hun_Latn', cs:'ces_Latn', am:'amh_Ethi', ha:'hau_Latn' };
+var STOP = {
+  en:['the','and','that','you','for','with','have','this','not','are','was','but','what','your','they','from'],
+  fr:['les','des','que','une','est','pour','dans','vous','avec','pas','sur','plus','nous','cette','sont'],
+  es:['los','las','que','una','por','para','con','como','más','pero','este','esta','sus','cuando','muy'],
+  de:['der','die','und','das','ist','nicht','ein','eine','mit','sich','auf','für','auch','den','dem'],
+  it:['che','per','una','con','non','sono','della','degli','questo','come','più','anche','suo','gli'],
+  pt:['que','não','uma','para','com','dos','das','como','mais','você','isso','pelo','pela','são'],
+  nl:['het','een','van','niet','dat','zijn','voor','met','ook','maar','deze','wordt'],
+  tr:['bir','ve','bu','için','olarak','ile','çok','daha','değil','gibi','ama']
+};
+
+var state = {
+  file:null, url:null, audio:null, duration:0, mode:'best', lang:'auto', detected:'en',
+  cues:[], raw:[], offset:0, fontSize:22, showOrig:true, worker:null, busy:false,
+  stage:'', pct:0, segTotal:0, segDone:0, phase:'', convertUrl:null, local:null, mtDone:0
+};
+
+/* ---------- helpers ---------- */
+function fmtTime(s){ if(s<0) s=0; var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+  return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec.toFixed(3); }
+function fmtSrt(s){ if(s<0) s=0; var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=Math.floor(s%60), ms=Math.round((s-Math.floor(s))*1000);
+  if(ms===1000){ms=0;sec++;} return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec+','+('00'+ms).slice(-3); }
+function fmtVtt(s){ return fmtSrt(s).replace(',', '.'); }
+function fmtSec(s){ return (s<0?'−':'') + Math.abs(s).toFixed(1) + 's'; }
+function esc(t){ return String(t).replace(/[&<>]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]; }); }
+function setStage(t){ state.stage=t; $('stage').textContent=t; }
+function setPct(p){ state.pct=Math.max(0,Math.min(100,p)); $('pct').textContent=Math.round(state.pct)+'%'; $('bar').style.width=state.pct+'%'; }
+function toast(msg, bad){ var el=$('statusCard'); el.classList.toggle('err', !!bad); setStage(msg); }
+
+/* ---------- audio ---------- */
+function toMono16k(buf){
+  var sr=buf.sampleRate, ch=buf.numberOfChannels, n=buf.length;
+  var mix=new Float32Array(n);
+  for(var c=0;c<ch;c++){ var d=buf.getChannelData(c); for(var i=0;i<n;i++) mix[i]+=d[i]/ch; }
+  var ratio=sr/16000, outN=Math.floor(n/ratio), out=new Float32Array(outN);
+  for(var j=0;j<outN;j++){ var x=j*ratio, i0=Math.floor(x), i1=Math.min(i0+1,n-1), f=x-i0; out[j]=mix[i0]*(1-f)+mix[i1]*f; }
+  return out;
+}
+function decodeAudio(arrayBuffer){
+  return new Promise(function(res, rej){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var ctx = new Ctx();
+    ctx.decodeAudioData(arrayBuffer, function(buf){ try{ctx.close();}catch(e){} res(toMono16k(buf)); },
+      function(err){ try{ctx.close();}catch(e){} rej(err || new Error('decode failed')); });
+  });
+}
+function loadScript(src){ return new Promise(function(res,rej){
+  var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=function(){ rej(new Error('تعذر تحميل '+src)); };
+  document.head.appendChild(s); }); }
+
+var FF=null;
+var FF_BASE='https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/';
+async function ffmpeg(){
+  if(FF) return FF;
+  setStage('تحميل محوّل الصيغ (مرة واحدة)…');
+  var mod = await import(FF_BASE + 'index.js');
+  var shim = 'var ready=false,q=[];' +
+    'self.addEventListener("message",function(e){if(!ready)q.push(e.data)});' +
+    'import("' + FF_BASE + 'worker.js").then(function(){' +
+    'var l=q.slice();q.length=0;ready=true;' +
+    'l.forEach(function(d){self.dispatchEvent(new MessageEvent("message",{data:d}))})});';
+  var workerURL = URL.createObjectURL(new Blob([shim], {type:'text/javascript'}));
+  var ff = new mod.FFmpeg();
+  ff.on('log', function(){});
+  await ff.load({
+    coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
+    wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
+    classWorkerURL: workerURL
+  });
+  FF = ff;
+  return FF;
+}
+async function ffRun(args, inName, inBytes, outName){
+  var f = await ffmpeg();
+  await f.writeFile(inName, inBytes);
+  await f.exec(args);
+  var data = await f.readFile(outName);
+  try{ await f.deleteFile(inName); }catch(e){}
+  try{ await f.deleteFile(outName); }catch(e){}
+  return data;
+}
+function extOf(name){ var m=/\.([a-z0-9]+)$/i.exec(name||''); return m? m[1].toLowerCase() : 'bin'; }
+
+/* ---------- cue building ---------- */
+function splitText(text, maxLen){
+  maxLen = maxLen || 220;
+  var t = text.replace(/\s+/g,' ').trim();
+  if(t.length <= maxLen) return [t];
+  var parts = t.split(/(?<=[.!?…؟])\s+/);
+  var out = [];
+  for(var i=0;i<parts.length;i++){
+    var p = parts[i].trim(); if(!p) continue;
+    if(p.length <= maxLen){ out.push(p); continue; }
+    var subs = p.split(/(?<=[,;:،؛])\s+/), cur='';
+    for(var j=0;j<subs.length;j++){
+      var sc = subs[j];
+      if(!cur){ cur = sc; }
+      else if((cur+' '+sc).length <= maxLen){ cur += ' ' + sc; }
+      else { out.push(cur); cur = sc; }
+    }
+    if(cur) out.push(cur);
+  }
+  return out;
+}
+function buildCues(chunks, duration){
+  var cues = [], prevEnd = 0;
+  for(var i=0;i<chunks.length;i++){
+    var c = chunks[i];
+    var text = (c.text||'').replace(/\s+/g,' ').trim();
+    if(!text) continue;
+    var st = Math.max(0, c.start==null? prevEnd : c.start);
+    var en = (c.end==null)? null : c.end;
+    if(en == null || en <= st){
+      var next = chunks[i+1];
+      en = (next && next.start!=null && next.start>st)? next.start : st + Math.max(1.2, Math.min(6, text.length/14));
+    }
+    if(en > duration && duration > 0) en = Math.max(st+0.8, Math.min(en, duration));
+    var pieces = splitText(text);
+    var totalChars = 0;
+    for(var p=0;p<pieces.length;p++) totalChars += pieces[p].length;
+    var t0 = st;
+    for(var q=0;q<pieces.length;q++){
+      var share = pieces[q].length / totalChars;
+      var t1 = (q === pieces.length-1)? en : t0 + (en-st)*share;
+      cues.push({ start:t0, end:t1, en: pieces[q], ar:'' });
+      t0 = t1;
+    }
+    prevEnd = en;
+  }
+  // a final fragment cut mid-sentence (video ended) joins the cue before it
+  if(cues.length > 1){
+    var last = cues[cues.length-1], prev = cues[cues.length-2];
+    var startsLower = /^[a-z]/.test(last.en);
+    var noEnd = !/[.!?…؟]$/.test(last.en.trim());
+    if(startsLower && noEnd && last.en.length < 90){
+      prev.en = (prev.en + ' ' + last.en).trim();
+      prev.end = Math.max(prev.end, last.end);
+      cues.pop();
+    }
+  }
+  // fill gaps: a cue should not start before the previous ends
+  for(var z=1;z<cues.length;z++){ if(cues[z].start < cues[z-1].end - 0.05) cues[z].start = cues[z-1].end; }
+  return cues;
+}
+
+/* ---------- language detection ---------- */
+function detectLang(text){
+  if(!text) return 'en';
+  var sample = text.slice(0, 4000);
+  if(/[\u0600-\u06FF]/.test(sample)) return 'ar';
+  if(/[\u0400-\u04FF]/.test(sample)) return 'ru';
+  if(/[\u0900-\u097F]/.test(sample)) return 'hi';
+  if(/[\u0B80-\u0BFF]/.test(sample)) return 'ta';
+  if(/[\u0D00-\u0D7F]/.test(sample)) return 'ml';
+  if(/[\u0980-\u09FF]/.test(sample)) return 'bn';
+  if(/[\u0600-\u06FF]/.test(sample)) return 'fa';
+  if(/[\u3040-\u30FF]/.test(sample)) return 'ja';
+  if(/[\uAC00-\uD7AF]/.test(sample)) return 'ko';
+  if(/[\u4E00-\u9FFF]/.test(sample)) return 'zh';
+  if(/[\u0E00-\u0E7F]/.test(sample)) return 'th';
+  if(/[\u10A0-\u10FF]/.test(sample)) return 'ka';
+  if(/[\u1200-\u137F]/.test(sample)) return 'am';
+  var words = sample.toLowerCase().replace(/[^a-zà-ÿ\u0100-\u017F\s']/g,' ').split(/\s+/).filter(Boolean);
+  if(!words.length) return 'en';
+  var best='en', bestScore=-1;
+  Object.keys(STOP).forEach(function(code){
+    var set = STOP[code], hit = 0;
+    for(var i=0;i<words.length;i++){ if(set.indexOf(words[i]) >= 0) hit++; }
+    var score = hit / Math.sqrt(words.length);
+    if(score > bestScore){ bestScore = score; best = code; }
+  });
+  return bestScore > 0.15 ? best : 'en';
+}
+
+/* ---------- export ---------- */
+function cuesWithOffset(){
+  return state.cues.map(function(c){
+    return { start: Math.max(0, c.start + state.offset), end: Math.max(0.2, c.end + state.offset), en:c.en, ar:c.ar };
+  }).sort(function(a,b){ return a.start-b.start; });
+}
+function wrapAr(t){
+  t = String(t).replace(/\s+/g,' ').trim();
+  if(t.length <= 46) return t;
+  var w = t.split(' '), mid = t.length/2, acc = 0, cut = 0;
+  for(var i=0;i<w.length;i++){ acc += w[i].length + 1; if(acc >= mid){ cut = i+1; break; } }
+  if(cut <= 0 || cut >= w.length) return t;
+  return w.slice(0,cut).join(' ') + '\n' + w.slice(cut).join(' ');
+}
+function toSRT(){
+  var cs = cuesWithOffset(), out = [], n = 0;
+  for(var i=0;i<cs.length;i++){
+    var c = cs[i], ar = (c.ar||'').trim(); if(!ar) continue;
+    n++;
+    out.push(n);
+    out.push(fmtSrt(c.start)+' --> '+fmtSrt(c.end));
+    out.push(wrapAr(ar));
+    out.push('');
+  }
+  return out.join('\n');
+}
+function toVTT(){
+  var cs = cuesWithOffset(), out = ['WEBVTT',''];
+  for(var i=0;i<cs.length;i++){
+    var c = cs[i], ar = (c.ar||'').trim(); if(!ar) continue;
+    out.push(fmtVtt(c.start)+' --> '+fmtVtt(c.end));
+    out.push(wrapAr(ar));
+    out.push('');
+  }
+  return out.join('\n');
+}
+function download(name, text, mime){
+  var blob = new Blob([text], {type: mime||'text/plain;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function baseName(n){ return (n||'video').replace(/\.[^.]+$/,'') || 'video'; }
+
+/* ---------- worker ---------- */
+function killWorker(){ if(state.worker){ try{ state.worker.terminate(); }catch(e){} state.worker=null; } }
+function newWorker(){
+  killWorker();
+  var src = $('wsrc').textContent;
+  var w = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
+  w.onerror = function(e){ setStage('خطأ في التشغيل: ' + (e.message||'')); };
+  state.worker = w;
+  return w;
+}
+function localPath(){
+  try { if(location.search.indexOf('localmodels=1') >= 0) return location.origin + '/models/'; } catch(e){}
+  return null;
+}
+
+/* ---------- video + audio preparation ---------- */
+function waitMeta(video, url){
+  return new Promise(function(res, rej){
+    var done = false;
+    function ok(){ if(done) return; done=true; cleanup(); res(true); }
+    function bad(){ if(done) return; done=true; cleanup(); rej(new Error('unsupported')); }
+    function cleanup(){ video.removeEventListener('loadedmetadata', ok); video.removeEventListener('error', bad); clearTimeout(to); }
+    var to = setTimeout(bad, 12000);
+    video.addEventListener('loadedmetadata', ok); video.addEventListener('error', bad);
+    video.src = url; video.load();
+  });
+}
+async function convertForPlayback(file){
+  setStage('الصيغة غير مدعومة للعرض — جاري التحويل…'); setPct(2);
+  var bytes = new Uint8Array(await file.arrayBuffer());
+  var inName = 'in.' + extOf(file.name);
+  var data = await ffRun(['-i', inName, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '30',
+    '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', 'out.mp4'], inName, bytes, 'out.mp4');
+  var blob = new Blob([data.buffer], {type:'video/mp4'});
+  if(state.convertUrl) URL.revokeObjectURL(state.convertUrl);
+  state.convertUrl = URL.createObjectURL(blob);
+  return state.convertUrl;
+}
+async function getAudio(file){
+  var buf = await file.arrayBuffer();
+  try { return await decodeAudio(buf.slice(0)); } catch(e){ /* need ffmpeg */ }
+  setStage('استخراج الصوت بالتحويل…'); setPct(12);
+  var bytes = new Uint8Array(buf);
+  var inName = 'in.' + extOf(file.name);
+  var data = await ffRun(['-i', inName, '-vn', '-ac', '1', '-ar', '16000', '-f', 'wav', 'out.wav'], inName, bytes, 'out.wav');
+  var ab = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+  return await decodeAudio(ab);
+}
+
+/* ---------- main pipeline ---------- */
+async function startWithFile(file){
+  if(!file) return;
+  state.file = file; state.cues = []; state.raw = []; state.offset = 0; state.mtDone = 0;
+  $('pick').classList.add('hidden'); $('work').classList.remove('hidden');
+  $('transBox').classList.add('hidden'); $('langRow').classList.add('hidden');
+  $('subAr').textContent=''; $('subOrig').innerHTML='';
+  $('statusCard').classList.remove('err'); $('statusCard').classList.remove('hidden'); $('cancelBtn').disabled=false;
+  $('srtBtn').disabled = true; $('vttBtn').disabled = true;
+  updateOffsetLabel(); applyFontSize();
+  setPct(1); setStage('تحضير الفيديو…');
+
+  if(state.url) URL.revokeObjectURL(state.url);
+  state.url = URL.createObjectURL(file);
+  var video = $('video');
+  try {
+    await waitMeta(video, state.url);
+  } catch(e){
+    try {
+      var conv = await convertForPlayback(file);
+      await waitMeta(video, conv);
+    } catch(e2){
+      toast('تعذر فتح الفيديو في المتصفح: هذه الصيغة تحتاج تحويل، وتعذر تشغيل المحوّل هنا. حوّل الملف إلى MP4 ثم أعد المحاولة.', true);
+      return;
+    }
+  }
+  state.duration = video.duration || 0;
+
+  setPct(8); setStage('استخراج الصوت…');
+  var audio;
+  try { audio = await getAudio(file); }
+  catch(e){ toast('تعذر استخراج الصوت من هذا الملف. جرّب تحويله إلى MP4 أولاً.', true); return; }
+  state.audio = audio;
+
+  setPct(15);
+  await runASR();
+}
+
+async function runASR(){
+  var w = newWorker();
+  var M = MODELS[state.mode];
+  var gotChunks = null;
+  setStage('تحميل نموذج التفريغ…');
+  var onMsg = function(e){
+    var m = e.data;
+    if(m.type === 'stage'){ setStage(m.msg); }
+    else if(m.type === 'dl'){
+      var base = (m.phase==='asr')? 15 : 55;
+      var span = (m.phase==='asr')? 22 : 30;
+      setPct(base + span * (m.pct/100));
+      setStage((m.phase==='asr'? 'تنزيل نموذج التفريغ… ' : 'تنزيل نموذج الترجمة… ') + m.pct + '%');
+    }
+    else if(m.type === 'chunk'){
+      if(m.total > 0){ setPct(38 + 17 * Math.min(1, m.done / m.total)); }
+    }
+    else if(m.type === 'asr-done'){
+      gotChunks = m.chunks && m.chunks.length ? m.chunks : [{start:0, end: state.duration||10, text: m.text||''}];
+      setPct(56);
+      afterASR(gotChunks);
+    }
+    else if(m.type === 'error'){
+      toast('تعذر التفريغ: ' + m.msg, true);
+    }
+  };
+  w.onmessage = onMsg;
+  var lang = (state.lang === 'auto')? null : state.lang;
+  w.postMessage({ type:'asr', model:M.asr, task:M.task, language: lang, audio: state.audio,
+    duration: state.duration, local: localPath() }, [state.audio.buffer]);
+  state.audio = null;
+}
+
+function afterASR(chunks){
+  state.raw = chunks;
+  state.cues = buildCues(chunks, state.duration);
+  var full = chunks.map(function(c){ return c.text; }).join(' ');
+  var det = (state.lang === 'auto') ? detectLang(full) : state.lang;
+  state.detected = det;
+  buildLangSelect(det);
+  $('langRow').classList.remove('hidden');
+  renderList();
+  runMT();
+}
+
+function mtOpts(){
+  var M = MODELS[state.mode];
+  if(!M.direct) return {};
+  var src = NLLB[state.detected] || 'eng_Latn';
+  return { src_lang: src, tgt_lang: 'arb_Arab', num_beams: 4, max_new_tokens: 256 };
+}
+
+function runMT(){
+  var M = MODELS[state.mode];
+  var w = state.worker;
+  if(!w) w = newWorker();
+  var items = state.cues.map(function(c){ return c.en; });
+  if(!items.length){ finishUp(); return; }
+  setStage('تحميل نموذج الترجمة…'); setPct(58);
+  var w2 = newWorker();
+  w2.onmessage = function(e){
+    var m = e.data;
+    if(m.type === 'stage'){ setStage(m.msg); }
+    else if(m.type === 'dl'){
+      setPct(58 + 8 * (m.pct/100));
+      setStage('تنزيل نموذج الترجمة… ' + m.pct + '%');
+    }
+    else if(m.type === 'mt-item'){
+      if(state.cues[m.i]) state.cues[m.i].ar = m.text;
+      state.mtDone = m.i + 1;
+      setPct(66 + 32 * (state.mtDone / m.total));
+      renderList();
+    }
+    else if(m.type === 'mt-done'){
+      for(var i=0;i<m.items.length;i++){ if(state.cues[i]) state.cues[i].ar = m.items[i]; }
+      finishUp();
+    }
+    else if(m.type === 'error'){ toast('تعذر الترجمة: ' + m.msg, true); }
+  };
+  w2.postMessage({ type:'mt', model:M.mt, items: items, opts: mtOpts(), local: localPath() });
+}
+
+function finishUp(){
+  setPct(100); setStage('جاهز');
+  $('statusCard').classList.add('hidden');
+  $('srtBtn').disabled = false; $('vttBtn').disabled = false;
+  $('transBox').classList.remove('hidden');
+  renderList();
+  $('video').play().catch(function(){});
+}
+
+/* ---------- rendering ---------- */
+var lastIdx = -2, rafId = null;
+function cueIndexAt(t){
+  var cs = state.cues, lo = 0, hi = cs.length - 1, ans = -1;
+  while(lo <= hi){
+    var mid = (lo + hi) >> 1;
+    if(cs[mid].start + state.offset <= t){ ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  if(ans >= 0 && cs[ans].end + state.offset < t) return -1;
+  return ans;
+}
+function paintSubs(){
+  var v = $('video');
+  var idx = cueIndexAt(v.currentTime || 0);
+  if(idx === lastIdx) return;
+  lastIdx = idx;
+  var ar = $('subAr'), orig = $('subOrig');
+  if(idx < 0){ ar.textContent = ''; orig.innerHTML = ''; return; }
+  var c = state.cues[idx];
+  ar.textContent = c.ar || '';
+  orig.innerHTML = (state.showOrig && c.en) ? '<span>' + esc(c.en) + '</span>' : '';
+}
+function loop(){
+  paintSubs();
+  rafId = requestAnimationFrame(loop);
+}
+function startLoop(){ if(rafId == null) rafId = requestAnimationFrame(loop); }
+function applyFontSize(){
+  $('subAr').style.fontSize = state.fontSize + 'px';
+  $('fsVal').textContent = state.fontSize;
+}
+function updateOffsetLabel(){ $('offVal').textContent = fmtSec(state.offset); lastIdx = -2; paintSubs(); }
+function renderList(){
+  var box = $('tlist'), html = '';
+  for(var i=0;i<state.cues.length;i++){
+    var c = state.cues[i];
+    html += '<div class="trow" data-i="'+i+'"><div class="tt">'+fmtSrt(c.start)+'</div>' +
+            '<div class="ta">'+ (c.ar ? esc(c.ar) : '<span style="color:#5b6478">…</span>') +'</div>' +
+            (state.showOrig && c.en ? '<div class="te">'+esc(c.en)+'</div>' : '') + '</div>';
+  }
+  box.innerHTML = html;
+}
+function buildLangSelect(det){
+  var sel = $('langSel'), html = '';
+  for(var i=0;i<LANGS.length;i++){
+    html += '<option value="'+LANGS[i][0]+'"'+(LANGS[i][0]===det?' selected':'')+'>'+LANGS[i][1]+'</option>';
+  }
+  sel.innerHTML = html;
+}
+
+/* ---------- settings ---------- */
+var KEY = 'hub_video_subs_v1';
+function saveSettings(){
+  try{ localStorage.setItem(KEY, JSON.stringify({ mode:state.mode, fontSize:state.fontSize, showOrig:state.showOrig })); }catch(e){}
+}
+function loadSettings(){
+  try{
+    var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if(s.mode && MODELS[s.mode]) state.mode = s.mode;
+    if(s.fontSize) state.fontSize = s.fontSize;
+    if(typeof s.showOrig === 'boolean') state.showOrig = s.showOrig;
+  }catch(e){}
+  [].forEach.call(document.querySelectorAll('.mode'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-mode') === state.mode);
+  });
+  $('showOrig').checked = state.showOrig;
+  applyFontSize();
+}
+
+/* ---------- events ---------- */
+$('drop').addEventListener('click', function(){ $('file').click(); });
+$('file').addEventListener('change', function(e){ if(e.target.files[0]) startWithFile(e.target.files[0]); });
+['dragenter','dragover'].forEach(function(ev){
+  $('drop').addEventListener(ev, function(e){ e.preventDefault(); $('drop').classList.add('over'); });
+});
+['dragleave','drop'].forEach(function(ev){
+  $('drop').addEventListener(ev, function(e){ e.preventDefault(); $('drop').classList.remove('over'); });
+});
+$('drop').addEventListener('drop', function(e){
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) startWithFile(f);
+});
+[].forEach.call(document.querySelectorAll('.mode'), function(b){
+  b.addEventListener('click', function(){
+    state.mode = b.getAttribute('data-mode');
+    [].forEach.call(document.querySelectorAll('.mode'), function(x){ x.classList.toggle('on', x===b); });
+    saveSettings();
+  });
+});
+$('fsUp').addEventListener('click', function(){ state.fontSize = Math.min(48, state.fontSize+2); applyFontSize(); saveSettings(); });
+$('fsDown').addEventListener('click', function(){ state.fontSize = Math.max(12, state.fontSize-2); applyFontSize(); saveSettings(); });
+function bump(d){ state.offset = Math.round((state.offset + d)*10)/10; updateOffsetLabel(); }
+$('offUp1').addEventListener('click', function(){ bump(0.1); });
+$('offUp2').addEventListener('click', function(){ bump(0.5); });
+$('offDn1').addEventListener('click', function(){ bump(-0.1); });
+$('offDn2').addEventListener('click', function(){ bump(-0.5); });
+$('resetOff').addEventListener('click', function(){ state.offset = 0; updateOffsetLabel(); });
+$('showOrig').addEventListener('change', function(e){ state.showOrig = e.target.checked; renderList(); saveSettings(); lastIdx = -2; paintSubs(); });
+$('srtBtn').addEventListener('click', function(){ download(baseName(state.file && state.file.name)+'.ar.srt', toSRT(), 'text/plain;charset=utf-8'); });
+$('vttBtn').addEventListener('click', function(){ download(baseName(state.file && state.file.name)+'.ar.vtt', toVTT(), 'text/vtt;charset=utf-8'); });
+$('cancelBtn').addEventListener('click', function(){
+  killWorker(); setStage('تم الإلغاء'); setPct(0);
+  $('pick').classList.remove('hidden'); $('work').classList.add('hidden');
+  try{ $('video').pause(); }catch(e){}
+});
+$('againBtn').addEventListener('click', function(){
+  killWorker(); $('file').value = '';
+  $('pick').classList.remove('hidden'); $('work').classList.add('hidden');
+  try{ $('video').pause(); }catch(e){}
+});
+$('retransBtn').addEventListener('click', function(){
+  if(!state.cues.length) return;
+  var sel = $('langSel').value;
+  if(sel !== 'auto') state.detected = sel;
+  for(var i=0;i<state.cues.length;i++) state.cues[i].ar = '';
+  renderList(); runMT();
+});
+$('tlist').addEventListener('click', function(e){
+  var row = e.target.closest ? e.target.closest('.trow') : null;
+  if(!row) return;
+  var i = parseInt(row.getAttribute('data-i'), 10);
+  var c = state.cues[i]; if(!c) return;
+  $('video').currentTime = Math.max(0, c.start + state.offset);
+  $('video').play().catch(function(){});
+});
+$('fsBtn').addEventListener('click', function(){
+  var el = $('playerWrap');
+  if(document.fullscreenElement){ document.exitFullscreen(); }
+  else if(el.requestFullscreen){ el.requestFullscreen().catch(function(){}); }
+  else if($('video').webkitEnterFullscreen){ $('video').webkitEnterFullscreen(); }
+});
+$('video').addEventListener('play', startLoop);
+$('video').addEventListener('seeked', function(){ lastIdx = -2; paintSubs(); });
+$('video').addEventListener('timeupdate', paintSubs);
+window.addEventListener('resize', paintSubs);
+
+/* network warning */
+(function(){
+  try{
+    var c = navigator.connection || {};
+    if(c.saveData || c.type === 'cellular' || /2g|3g/.test(c.effectiveType||'')){
+      $('netWarn').classList.remove('hidden');
+      $('netWarn').textContent = 'أنت على شبكة موبايل — وضع «أفضل جودة» ينزّل ≈ ١.١ جيجا أول مرة. لو مستعجل اختار «أسرع».';
+    }
+  }catch(e){}
+})();
+
+loadSettings();
+updateOffsetLabel();
+startLoop();
+window.__tool = { state: state, MODELS: MODELS, startWithFile: startWithFile, toSRT: toSRT, toVTT: toVTT, buildCues: buildCues, detectLang: detectLang };
+})();
+</script>
+</body>
+</html>
