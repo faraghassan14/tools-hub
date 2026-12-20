@@ -1,0 +1,40 @@
+name: embed-subtitles
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'subtitles.html'
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Embed subtitles.html into index.html
+        run: |
+          python3 - <<'PY'
+          import base64, re, pathlib
+          src = pathlib.Path('subtitles.html').read_bytes()
+          b64 = base64.b64encode(src).decode()
+          p = pathlib.Path('index.html')
+          h = p.read_text(encoding='utf-8')
+          m = re.search(r'(id: "video-subs",.*?b64: ")([^"]+)(")', h, re.S)
+          if not m:
+              raise SystemExit('entry not found')
+          if m.group(2) == b64:
+              print('already up to date')
+              raise SystemExit(0)
+          h = h[:m.start(2)] + b64 + h[m.end(2):]
+          p.write_text(h, encoding='utf-8')
+          print('updated')
+          PY
+      - name: Commit index.html
+        run: |
+          git config user.name "faraghassan14"
+          git config user.email "faraghassan14@gmail.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "embed subtitle tool from subtitles.html"
+            git push
+          fi
